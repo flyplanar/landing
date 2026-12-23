@@ -24,8 +24,9 @@ interface Picture {
   size: readonly [width: number, height: number, density: number];
   /** Where to scroll: a selector, then a number of screens below its top. */
   stop?: readonly [selector: string, screens: number];
-  /** Something to press first. */
+  /** Something to press, or to take away, first. */
   press?: string;
+  remove?: string;
   style: string;
   save(shot: Sharp): Promise<unknown>;
 }
@@ -33,8 +34,9 @@ interface Picture {
 /** The landscape alone. */
 const EMPTY = 'header, nav, footer, main * { visibility: hidden !important } main *::before, main *::after, footer::before { display: none !important }';
 
+/** A place of the flight, without the night that comes in behind the words. */
 const still = (name: string, stop: Picture['stop']): Picture => ({
-  name, path: '/', size: [1920, 1080, 1], stop, style: EMPTY,
+  name, path: '/', size: [1920, 1080, 1], stop, style: EMPTY, remove: '[data-caption]',
   save: (shot) => shot.avif({ quality: 48 }).toFile(join(ROOT, `src/assets/stills/${name}.avif`)),
 });
 /** The aircraft window and its light, cut out of the first screen. */
@@ -119,7 +121,7 @@ if (!pictures.length) throw new Error(`Unknown picture. There are: ${PICTURES.ma
 const chrome = await openChrome();
 try {
   // One at a time: a tab in the background draws too slowly.
-  for (const { name, path, size, stop, press, style, save } of pictures) {
+  for (const { name, path, size, stop, press, remove, style, save } of pictures) {
     const { targetId } = await chrome.send<{ targetId: string }>('Target.createTarget', { url: 'about:blank' });
     const { sessionId } = await chrome.send<{ sessionId: string }>('Target.attachToTarget', { targetId, flatten: true });
     const send = <T>(method: string, params?: object) => chrome.send<T>(method, params, sessionId);
@@ -139,6 +141,7 @@ try {
     }
     await run(`document.head.append(Object.assign(document.createElement('style'), { textContent: ${JSON.stringify(style)} })); dispatchEvent(new Event('resize'))`);
     if (press) await run(`document.querySelector(${JSON.stringify(press)}).click()`);
+    if (remove) await run(`document.querySelectorAll(${JSON.stringify(remove)}).forEach((element) => element.remove())`);
     await wait(1800);
     if (stop) await run(`scrollTo({ top: document.querySelector(${JSON.stringify(stop[0])}).getBoundingClientRect().top + scrollY + innerHeight * ${stop[1]}, behavior: 'instant' })`);
     await wait(2600);

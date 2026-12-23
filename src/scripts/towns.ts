@@ -47,7 +47,7 @@ export function createTowns(section: HTMLElement): Towns {
     update({ y, height, stage, elapsed, still }) {
       const passed = clamp((y - place.top) / Math.max(1, place.height - height));
       section.style.setProperty('--passed', passed.toFixed(3));
-      const veil = clamp((y - place.top) / height + 1) * clamp((0.82 - passed) * 8);
+      const veil = caption?.isConnected ? clamp((y - place.top) / height + 1) * clamp((0.82 - passed) * 8) : 0;
       const inside = y > place.top - height * 0.35 && y < place.top + place.height - height * 0.7;
       if (!inside && marks.every((mark) => mark.shown === 0)) return veil;
       const ceiling = clamp(height * 0.2, 6.5 * rem, 11.9 * rem);
