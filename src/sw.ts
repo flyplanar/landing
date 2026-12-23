@@ -23,8 +23,11 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
-    const names = await caches.keys();
-    await Promise.all(names.filter((name) => name.startsWith('planar-') && name !== CACHE).map((name) => caches.delete(name)));
+    const past = (await caches.keys()).filter((name) => name.startsWith('planar-') && name !== CACHE);
+    for (const name of past) {
+      await inherit(name);
+      await caches.delete(name);
+    }
     await self.clients.claim();
   })());
 });
@@ -36,6 +39,17 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') event.respondWith(page(request));
   else if (pathname.startsWith('/_astro/')) event.respondWith(file(request));
 });
+
+/** Takes from the previous version the pictures that the visitor has seen and that the new pages still show. */
+async function inherit(name: string): Promise<void> {
+  const [past, cache] = await Promise.all([caches.open(name), caches.open(CACHE)]);
+  const pages = await Promise.all(['/', '/en/'].map(async (address) => (await cache.match(address))?.text()));
+  for (const request of await past.keys()) {
+    if (!pages.join('').includes(new URL(request.url).pathname) || (await cache.match(request))) continue;
+    const saved = await past.match(request);
+    if (saved) await cache.put(request, saved).catch(() => undefined);
+  }
+}
 
 /** The newest page when there is a network, the saved one otherwise. */
 async function page(request: Request): Promise<Response> {
@@ -52,9 +66,12 @@ async function file(request: Request): Promise<Response> {
   const saved = await caches.match(request.url);
   if (saved) return saved;
   const answer = await fetch(request);
-  if (answer.status === 200) {
-    const cache = await caches.open(CACHE);
-    await cache.put(request.url, answer.clone());
+  if (answer.status === 200 && !request.url.endsWith('.mp4')) {
+    try {
+      await (await caches.open(CACHE)).put(request.url, answer.clone());
+    } catch {
+      // The device is full: the visitor still gets the file.
+    }
   }
   return answer;
 }

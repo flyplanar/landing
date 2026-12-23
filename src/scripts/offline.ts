@@ -1,18 +1,24 @@
 /** Keeps the page on the device, and says so: this is what the app does with maps. */
 export function startOffline(): void {
   const note = document.querySelector<HTMLElement>('[data-offline-note]');
-  const say = (text: string | undefined) => {
-    if (note && text) note.textContent = text;
+  // A page that the worker serves is already saved.
+  let kept = Boolean(navigator.serviceWorker?.controller);
+  const tell = () => {
+    if (!note || !kept) return;
+    note.textContent = (navigator.onLine ? note.dataset.saved : note.dataset.proof) ?? '';
+    // Nothing is promised to browsers that cannot do it.
+    note.parentElement!.classList.add('kept');
   };
-  const proof = () => {
-    if (!navigator.onLine) say(note?.dataset.proof);
-  };
-  addEventListener('offline', proof);
-  proof();
+  addEventListener('online', tell);
+  addEventListener('offline', tell);
+  tell();
 
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
   addEventListener('load', () => {
-    keep().then(() => { if (navigator.onLine) say(note?.dataset.saved); }, () => undefined);
+    keep().then(() => {
+      kept = true;
+      tell();
+    }, () => undefined);
   });
 }
 
@@ -27,5 +33,6 @@ async function keep(): Promise<void> {
     picture.loading = 'eager';
     await picture.decode();
     await fetch(picture.currentSrc);
+    if (!(await caches.match(picture.currentSrc))) throw new Error('No room left on the device');
   }));
 }

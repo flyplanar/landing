@@ -7,8 +7,8 @@ import { fileURLToPath } from 'node:url';
 import type { AstroIntegration } from 'astro';
 
 /**
- * The scene and its words. Screens of the app are saved as the visitor sees them, clips are left
- * out, and stills are for browsers without WebGL.
+ * The scene and its words. Screens of the app are saved as the visitor sees them (src/sw.ts), clips
+ * never are, and stills are for browsers without WebGL.
  */
 const KEPT = [/^(?:en\/)?index\.html$/, /^_astro\/[^/]+\.(?:css|js)$/, /^_astro\/fonts\/.+\.woff2$/, /^_astro\/(?:close|near|far)-\w+\..+\.webp$/, /^_astro\/(?:day|night)\..+\.webp$/];
 

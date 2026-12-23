@@ -249,7 +249,9 @@ const released = Object.values(STORES).some(Boolean);
   .leg { display: block; }
   .leg .words { padding: 24svh var(--edge) 2.5rem; }
   .leg :global(.slot) { display: grid; justify-items: center; padding-bottom: 10svh; }
-  .try { padding-left: 1.1rem; border-left: 0.2rem solid var(--airplane); }
+  .try { padding-left: 1.1rem; border-left: 0.2rem solid var(--airplane); visibility: hidden; }
+  .try:global(.kept) { visibility: visible; }
+  :global(html:not(.scripted)) .try { display: none; }
   .try strong { color: #fff; font-weight: 650; }
 
   /* The landscape alone. */
