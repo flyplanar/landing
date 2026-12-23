@@ -242,6 +242,14 @@ const released = Object.values(STORES).some(Boolean);
   /* Its button is no longer in sight: a tap on the landscape is not for it. */
   .pitch:global(.past) { pointer-events: none; }
 
+  /* The window is what must be seen first: on a phone, the words make room for it. */
+  @media (max-height: 48rem) and (orientation: portrait) {
+    .window { flex-basis: 37svh; margin-top: 5rem; }
+    .pitch { padding-block: clamp(1.6rem, 5.4svh, 2.4rem) 1rem; }
+    .pitch p { margin-top: 0.6em; font-size: clamp(0.95rem, 2.4svh, 1.0625rem); line-height: 1.4; }
+    .pitch :global(.actions) { row-gap: 0.6rem; margin-top: 1rem; }
+  }
+
   /* Words stand on the landscape itself: the night comes in from their side to keep them readable. */
   .group, .wide, .next, .trust { --shade: 6 13 34; position: relative; isolation: isolate; }
   .group::before, .leg .words::before, .next .words::before { content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none; }
