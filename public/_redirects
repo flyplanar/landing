@@ -1,0 +1,6 @@
+# Read by Cloudflare Pages. French is the default language and has no prefix.
+/fr / 301
+/fr/ / 301
+/github https://github.com/flyplanar/planar 302
+/privacy https://flyplanar.github.io/data/privacy/ 302
+/support https://flyplanar.github.io/data/support/ 302
