@@ -18,6 +18,8 @@ const CRUISE = 0.23;
 const LEASH = 9;
 /** After this long without a gesture, every other frame is skipped to save the battery. */
 const RESTING = { phone: 5000, computer: 20_000 };
+/** How long the page watches over its place once the screen has changed: on a phone, Safari has its say until it is done turning. */
+const SETTLING = { phone: 1200, computer: 150 };
 
 const all = (selector: string) => [...document.querySelectorAll<HTMLElement>(selector)];
 
@@ -30,7 +32,8 @@ const logbook = createLogbook(root.lang);
 
 const canvas = document.querySelector<HTMLCanvasElement>('[data-scene]');
 const hero = document.querySelector<HTMLElement>('[data-hero]');
-const modest = matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency || 8) <= 4;
+const handheld = matchMedia('(pointer: coarse)').matches;
+const modest = handheld || (navigator.hardwareConcurrency || 8) <= 4;
 /** Ends the flight and takes back what it wrote on the page. */
 let stop: (() => void) | null = null;
 
@@ -110,8 +113,14 @@ function fly(stage: Stage, hero: HTMLElement): void {
   let pointer: [number, number] = [0, 0];
   let touched = last;
   let odd = false;
+  // The height of a phone does not count: the bars of the browser come and go.
+  const size = () => root.clientWidth + (handheld ? 0 : root.clientHeight / 1e5);
+  let screen = size();
+  let progress = 0;
+  let settled = 0;
   const touch = () => { touched = performance.now(); };
   for (const gesture of ['scroll', 'pointerdown', 'keydown', 'input', 'resize']) addEventListener(gesture, touch, { passive: true });
+  for (const gesture of ['touchstart', 'wheel', 'keydown']) addEventListener(gesture, () => { settled = 0; }, { passive: true });
   if (matchMedia('(hover: hover)').matches) {
     addEventListener('pointermove', ({ clientX, clientY }) => {
       pointer = [clientX / innerWidth - 0.5, clientY / innerHeight - 0.5];
@@ -146,6 +155,18 @@ function fly(stage: Stage, hero: HTMLElement): void {
     const elapsed = now - last;
     last = now;
     if (!still && !resting && elapsed < 200) stage.pace(elapsed);
+
+    if (size() !== screen) {
+      screen = size();
+      settled = now + (handheld ? SETTLING.phone : SETTLING.computer);
+      measure();
+    }
+    if (now < settled) {
+      // Every part has another height. Browsers look for what was in the middle, and get lost when it is pinned.
+      const { top, inside } = timeline.position(progress);
+      if (Math.abs(scrollY - top) > (inside ? 2 : innerHeight / 2)) scrollTo({ top, behavior: 'instant' });
+      y = scrollY;
+    } else progress = timeline.progress(scrollY);
 
     const step = Math.min(elapsed, 50);
     const target = scrollY;
