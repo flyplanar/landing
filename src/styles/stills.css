@@ -15,8 +15,9 @@
     mask-image: radial-gradient(closest-side, #000 82%, transparent);
   }
 
-  .group, .wide, .next, .trust, .boarding { background: var(--night) var(--still, none) center / cover; }
-  .group:nth-of-type(1) { --still: url('../assets/stills/morning.avif'); }
+  /* Each picture comes out of the dark and goes back to it. */
+  .group, .wide, .next, .trust, .boarding { --from: var(--night); background: linear-gradient(var(--from), transparent 26svh), linear-gradient(transparent calc(100% - 26svh), var(--night)), var(--night) var(--still, none) center / cover; }
+  .group:nth-of-type(1) { --from: var(--cabin); --still: url('../assets/stills/morning.avif'); }
   #survol { --still: url('../assets/stills/alps.avif'); }
   #survol ~ .group { --still: url('../assets/stills/dusk.avif'); }
   .landing { --still: url('../assets/stills/night.avif'); }
@@ -39,7 +40,7 @@
   .group .leg { display: grid !important; align-items: center; }
   .leg .phone { position: relative; top: auto; opacity: 1 !important; visibility: visible !important; }
   @media (min-width: 56rem), (min-width: 40rem) and (orientation: landscape) {
-    .group, .wide, .next, .trust, .boarding { background-attachment: fixed; }
+    .group, .wide, .next, .trust, .boarding { background-attachment: scroll, scroll, fixed; }
     .group .leg { grid-template-columns: 1fr 1fr; column-gap: 4vw; }
     .leg .slot { grid-row: 1 !important; padding-block: 12svh !important; }
   }
