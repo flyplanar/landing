@@ -51,14 +51,16 @@ async function inherit(name: string): Promise<void> {
   }
 }
 
-/** The newest page when there is a network, the saved one otherwise. */
+/** The newest page when the network gives one, the saved one otherwise. */
 async function page(request: Request): Promise<Response> {
   const newest = fetch(request);
   try {
-    return await Promise.race([newest, new Promise<never>((_, reject) => setTimeout(reject, PATIENCE))]);
+    const answer = await Promise.race([newest, new Promise<never>((_, reject) => setTimeout(reject, PATIENCE))]);
+    if (answer.status < 500) return answer;
   } catch {
-    return (await caches.match(request.url, { ignoreSearch: true })) ?? newest;
+    // No network, or one that hangs.
   }
+  return (await caches.match(request.url, { ignoreSearch: true })) ?? newest;
 }
 
 /** These files never change under the same name: saved ones are good forever, and pictures are saved when seen. */
