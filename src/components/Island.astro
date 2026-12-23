@@ -1,0 +1,77 @@
+---
+import type { Copy } from '../i18n';
+import { fill } from '../i18n';
+
+interface Props { t: Copy }
+const { menu } = Astro.props.t;
+---
+<nav class="island" data-island aria-label={menu.label}>
+  <button type="button" aria-expanded="false" aria-controls="menu" aria-label={menu.open} data-open={menu.open} data-close={menu.close}>
+    <svg class="ring" viewBox="0 0 28 28" aria-hidden="true">
+      <circle cx="14" cy="14" r="11.5" pathLength="100" />
+      <circle class="flown" cx="14" cy="14" r="11.5" pathLength="100" />
+      <path transform="translate(14 14) rotate(90) scale(.62)" d="M0-11C1.2-11 1.8-9 1.8-7L1.8-3L10 3L10 5L1.8 2.5L1.4 7L4 9L4 10.5L0 9.4L-4 10.5L-4 9L-1.4 7L-1.8 2.5L-10 5L-10 3L-1.8-3L-1.8-7C-1.8-9-1.2-11 0-11Z" />
+    </svg>
+    <span class="track" aria-hidden="true"><b>CDG</b><i></i><b>NCE</b></span>
+    <span class="left data" aria-hidden="true" data-left={menu.left} data-landed={menu.landed} data-offline={menu.offline}>{fill(menu.left, { km: '694' })}</span>
+  </button>
+  <ul id="menu" data-menu inert>
+    {menu.links.map(({ id, label }) => <li><a href={`#${id}`}>{label}</a></li>)}
+  </ul>
+</nav>
+
+<style>
+  .island {
+    --flown: 0;
+    position: fixed;
+    z-index: 20;
+    top: calc(0.7rem + env(safe-area-inset-top));
+    left: 50%;
+    width: 8.6rem;
+    height: 2.6rem;
+    overflow: hidden;
+    border-radius: 1.3rem;
+    background: #000;
+    translate: -50% 0;
+    transition: width 0.55s var(--spring), height 0.55s var(--spring), border-radius 0.4s, opacity 0.3s;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.09), 0 0.6rem 2rem rgb(2 6 20 / 0.3);
+  }
+  :global(html:not(.scripted)) .island { display: none; }
+  .island:global(.open) { width: min(21rem, calc(100vw - 1.5rem)); height: 25.4rem; border-radius: 2rem; transition-duration: 0.6s, 0.6s, 0.3s, 0.3s; }
+
+  button {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 2.6rem;
+    padding: 0 0.95rem 0 0.42rem;
+    transition: height 0.4s, padding 0.4s;
+  }
+  button:focus-visible { outline-offset: -3px; border-radius: 1.3rem; }
+  .island:global(.open) button { height: 4rem; padding-inline: 1.1rem 1.35rem; }
+
+  .ring { width: 1.8rem; height: 1.8rem; flex: none; }
+  .ring circle { fill: none; stroke: rgb(255 255 255 / 0.2); stroke-width: 2.4; transform: rotate(-90deg); transform-origin: center; }
+  .ring .flown { stroke: var(--orange); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 * (1 - var(--flown))); }
+  .ring path { fill: #fff; }
+
+  .track { display: flex; flex: 1; align-items: center; gap: 0.55rem; min-width: 0; margin-inline: 0.6rem 0.9rem; font-family: var(--font-data); font-size: 0.85rem; opacity: 0; transition: opacity 0.2s; }
+  .track b { font-weight: 700; }
+  .track i { position: relative; flex: 1; height: 0.22rem; border-radius: 1rem; background: rgb(255 255 255 / 0.2); overflow: hidden; }
+  .track i::after { content: ''; position: absolute; inset: 0; border-radius: 1rem; background: linear-gradient(90deg, var(--yellow), var(--orange), var(--coral)); transform-origin: left; transform: scaleX(var(--flown)); }
+  .island:global(.open) .track { opacity: 1; transition-delay: 0.15s; }
+  .island:not(:global(.open)) .track { position: absolute; pointer-events: none; }
+
+  .left { margin-left: auto; color: #fff; font-size: 0.92rem; font-weight: 700; white-space: nowrap; }
+  :global(.offline) .left, :global(.offline) .ring path { color: var(--airplane); fill: var(--airplane); }
+
+  ul { padding: 0 0.6rem 0.8rem; opacity: 0; visibility: hidden; transition: opacity 0.15s, visibility 0s 0.2s; }
+  .island:global(.open) ul { opacity: 1; visibility: visible; transition: opacity 0.35s 0.12s, visibility 0s; }
+  a { display: block; padding: 0.66rem 0.8rem; border-radius: 1rem; font-size: 1.0625rem; font-weight: 550; text-decoration: none; }
+  a:hover { background: rgb(255 255 255 / 0.12); color: #fff; }
+  a:focus-visible { outline-offset: -3px; border-radius: 1rem; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .island, .island * { transition: none; }
+  }
+</style>

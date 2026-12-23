@@ -1,0 +1,85 @@
+:root {
+  --night: #070b18;
+  --cabin: #141b2e;
+  --ink: #fff;
+  --soft: rgb(255 255 255 / 0.84);
+  --orange: #ff9a3c;
+  --coral: #ff5f6d;
+  --yellow: #ffc53d;
+  --cyan: #5fe0f7;
+  --airplane: #ff8a1f;
+  --edge: clamp(1.25rem, 6.4vw, 7.5rem);
+  --phone: min(76svh, 43rem);
+  --spring: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
+}
+
+@view-transition { navigation: auto; }
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--cabin);
+  color: var(--ink);
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: clamp(1.0625rem, 0.95rem + 0.38vw, 1.3125rem);
+  line-height: 1.48;
+  overflow-x: clip;
+}
+
+h1, h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+h1 { font-size: clamp(3rem, 1.1rem + 6.6vw, 7.25rem); }
+h2 { font-size: clamp(2.4rem, 1.35rem + 3.7vw, 4.9rem); }
+p { margin: 1.15em 0 0; max-width: 31em; color: var(--soft); text-wrap: pretty; }
+img, video, canvas, svg { display: block; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 0.07em; }
+a:hover { color: var(--yellow); }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; border-radius: 0.4rem; }
+
+.data { font-family: var(--font-data); font-variant-numeric: tabular-nums; }
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  min-height: 3.25rem;
+  padding: 0.7em 1.4em;
+  border-radius: 99rem;
+  background: #fff;
+  color: #10182c;
+  font-weight: 650;
+  text-decoration: none;
+  transition: transform 0.5s var(--spring), background-color 0.2s;
+}
+.action:hover { background: var(--yellow); color: #10182c; }
+.action:active { transform: scale(0.96); transition-duration: 0.1s; }
+.action:focus-visible { border-radius: 99rem; }
+.action svg { width: 1.25em; height: 1.25em; flex: none; }

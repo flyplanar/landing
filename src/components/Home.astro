@@ -1,0 +1,300 @@
+---
+import { LINKS } from '../config';
+import { DESTINATIONS, EARTH_LAP_KM, extraNanoseconds, flightKm, LOGBOOK, MOON_KM } from '../data/flights';
+import { COAST, TOWNS } from '../data/towns';
+import { copy, fill, type Locale } from '../i18n';
+import Base from '../layouts/Base.astro';
+import Actions from './Actions.astro';
+import Board from './Board.astro';
+import Footer from './Footer.astro';
+import Header from './Header.astro';
+import Island from './Island.astro';
+import Marks from './Marks.astro';
+import Phone from './Phone.astro';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = copy[locale];
+
+const whole = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
+const total = LOGBOOK.reduce((sum, leg) => sum + flightKm(leg), 0);
+const first = flightKm(['CDG', DESTINATIONS[0]!]);
+const result = fill(t.next.result, { km: whole.format(first), laps: whole.format((first / EARTH_LAP_KM) * 100), ns: whole.format(extraNanoseconds(first)) });
+/** A sentence with a figure that the page keeps up to date. */
+const around = (sentence: string) => sentence.split('{part}') as [string, string];
+const [lapsBefore, lapsAfter] = around(t.logbook.laps);
+const [moonBefore, moonAfter] = around(t.logbook.moon);
+---
+<Base t={t}>
+  <a class="skip" href="#top">{t.skip}</a>
+  <canvas class="scene" data-scene aria-hidden="true"></canvas>
+  <Header t={t} />
+  <Island t={t} />
+
+  <main id="top">
+    <section class="hero" data-hero data-shots="hero through">
+      <div class="pin">
+        <div class="pitch">
+          <h1>{t.hero.title}</h1>
+          <p>{t.hero.body}</p>
+          <Actions t={t} />
+        </div>
+        <div class="window" data-window>
+          <button type="button" class="blind" data-blind aria-label={t.hero.blind} aria-pressed="true"></button>
+        </div>
+      </div>
+    </section>
+
+    <div class="group right three" data-group>
+      <section class="leg" id="preparer" aria-labelledby="preparer-title">
+        <div class="words" data-leg data-shots="prepare">
+          <h2 id="preparer-title">{t.prepare.title}</h2>
+          <p>{t.prepare.body}</p>
+          <p>{t.prepare.note}</p>
+        </div>
+        <Phone locale={locale} screen="flight-ready" alt={t.prepare.screen} />
+      </section>
+      <section class="leg" aria-labelledby="meteo-title">
+        <div class="words" data-leg data-shots="weather">
+          <h2 id="meteo-title">{t.weather.title}</h2>
+          <p>{t.weather.body}</p>
+          <Board code={t.weather.code} plain={t.weather.plain} />
+          <p>{t.weather.status}</p>
+        </div>
+        <Phone locale={locale} screen="flight" alt={t.weather.screen} />
+      </section>
+      <section class="leg" id="mode-avion" aria-labelledby="mode-avion-title">
+        <div class="words" data-leg data-shots="airplane">
+          <h2 id="mode-avion-title">{t.airplane.title}</h2>
+          <p>{t.airplane.body}</p>
+          <p class="try"><strong>{t.airplane.page}</strong>{' '}<span data-offline-note data-saved={t.airplane.saved} data-proof={t.airplane.proof} role="status"></span></p>
+        </div>
+        <Phone locale={locale} screen="inflight-map-light" clip="inflight-map" alt={t.airplane.screen} />
+      </section>
+    </div>
+
+    <section class="wide" id="survol" data-towns data-shots="towns alps summits plain" aria-labelledby="survol-title">
+      <div class="pin">
+        <Marks t={t} towns={TOWNS} />
+        <div class="caption words">
+          <h2 id="survol-title">{t.towns.title}</h2>
+          <p>{t.towns.body}</p>
+        </div>
+        <p class="aside words">{t.towns.alps}</p>
+      </div>
+    </section>
+
+    <div class="group left two" data-group>
+      <section class="leg" id="cockpit" aria-labelledby="cockpit-title">
+        <div class="words" data-leg data-shots="cockpit">
+          <h2 id="cockpit-title">{t.cockpit.title}</h2>
+          <p>{t.cockpit.body}</p>
+        </div>
+        <Phone locale={locale} screen="inflight-pfd" clip="inflight-pfd" alt={t.cockpit.screen} />
+      </section>
+      <section class="leg" aria-labelledby="verrou-title">
+        <div class="words" data-leg data-shots="lock">
+          <h2 id="verrou-title">{t.lock.title}</h2>
+          <p>{t.lock.body}</p>
+        </div>
+        <Phone locale={locale} screen="lock-screen" alt={t.lock.screen} />
+      </section>
+    </div>
+
+    <section class="wide landing" data-arrival data-towns data-shots="landing arrival stars" aria-labelledby="arrivee-title">
+      <div class="pin">
+        <Marks t={t} towns={COAST} />
+        <div class="caption words">
+          <h2 id="arrivee-title">{t.arrival.title}</h2>
+          <p>{t.arrival.body}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="wide logbook" id="carnet" data-shots="globe logbook" aria-labelledby="carnet-title">
+      <div class="pin">
+        <div class="turn" data-drag aria-hidden="true"></div>
+        <div class="words">
+          <h2 id="carnet-title">{t.logbook.title}</h2>
+          <p>{t.logbook.body}</p>
+          <dl>
+            <div class="far"><dt class="unseen"><span data-flights>{LOGBOOK.length}</span> {t.logbook.flights}</dt><dd class="data"><span data-km>{whole.format(total)}</span> km</dd></div>
+            <dd>{lapsBefore}<span data-laps>{whole.format((total / EARTH_LAP_KM) * 100)}</span>{lapsAfter}</dd>
+            <dd>{moonBefore}<span data-moon>{whole.format((total / MOON_KM) * 100)}</span>{moonAfter}</dd>
+          </dl>
+          <p class="drag">{t.logbook.drag}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="next" data-next data-shots="next" aria-labelledby="prochain-title">
+      <div class="words">
+        <h2 id="prochain-title">{t.next.title}</h2>
+        <p>{t.next.body}</p>
+        <fieldset>
+          <legend>{t.next.from}</legend>
+          {DESTINATIONS.map((code, i) => (
+            <label><input type="radio" name="to" value={code} checked={i === 0} /><span>{t.next.places[code]}</span></label>
+          ))}
+        </fieldset>
+        <p class="result" data-result data-sentence={t.next.result} aria-live="polite">{result}</p>
+      </div>
+    </section>
+
+    <div class="group right two" data-group>
+      <section class="leg" aria-labelledby="perspective-title">
+        <div class="words" data-leg data-shots="fun">
+          <h2 id="perspective-title">{t.fun.title}</h2>
+          <p>{t.fun.body}</p>
+          <p>{t.fun.imports}</p>
+        </div>
+        <Phone locale={locale} screen="logbook-fun" alt={t.fun.screen} />
+      </section>
+      <section class="leg" id="amis" aria-labelledby="amis-title">
+        <div class="words" data-leg data-shots="friends">
+          <h2 id="amis-title">{t.friends.title}</h2>
+          <p>{t.friends.body}</p>
+        </div>
+        <Phone locale={locale} screen="friend" alt={t.friends.screen} />
+      </section>
+    </div>
+
+    <section class="trust" id="confiance" data-shots="trust" aria-labelledby="confiance-title">
+      <h2 id="confiance-title">{t.trust.title}</h2>
+      <div>
+        <p>{t.trust.body}</p>
+        <p>{t.trust.server}</p>
+        <ul>
+          <li><a href={LINKS.app}>{t.trust.app}</a></li>
+          <li><a href={LINKS.server}>{t.trust.serverLink}</a></li>
+          <li><a href={LINKS.privacy}>{t.trust.privacy}</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="boarding" data-shots="boarding" aria-labelledby="embarquement-title">
+      <h2 id="embarquement-title">{t.boarding.title}</h2>
+      <p>{t.boarding.body}</p>
+      <Actions t={t} />
+    </section>
+  </main>
+
+  <Footer t={t} />
+</Base>
+
+<script>
+  import '../scripts/flight.ts';
+</script>
+
+<style>
+  .skip { position: fixed; z-index: 30; top: 0.75rem; left: 0.75rem; padding: 0.7rem 1.1rem; border-radius: 99rem; background: #fff; color: #10182c; font-weight: 650; transform: translateY(-5rem); }
+  .skip:focus-visible { transform: none; border-radius: 99rem; }
+
+  .scene { position: fixed; z-index: -1; inset: 0; width: 100%; height: 100lvh; }
+  main { position: relative; }
+  [id] { scroll-margin-top: 0; }
+
+  /* The first screen is the inside of the cabin; scrolling goes through the window. */
+  .hero { --through: 0; height: 230svh; }
+  .pin { position: sticky; top: 0; height: 100svh; min-height: 34rem; overflow: clip; }
+  .pitch {
+    position: absolute;
+    inset: auto var(--edge) 0;
+    padding-bottom: clamp(1.5rem, 5svh, 3.5rem);
+    opacity: calc(1 - var(--through) * 3.4);
+    transform: translateY(calc(var(--through) * -22svh));
+  }
+  .pitch p { max-width: 27em; margin-top: 1em; }
+  .window { position: absolute; inset: 4.6rem 0 auto; width: min(60vw, 31svh, 21rem); aspect-ratio: 1 / 1.42; margin-inline: auto; }
+  .blind { position: absolute; top: 0; left: 50%; width: 62%; height: 3.5rem; border-radius: 1rem; cursor: grab; touch-action: none; }
+  .blind:active { cursor: grabbing; }
+
+  /* Words stand on the landscape itself: the night comes in from their side to keep them readable. */
+  .group, .wide, .next, .trust { --shade: 6 13 34; position: relative; isolation: isolate; }
+  .group::before, .wide .pin::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: rgb(var(--shade) / 0.46);
+    mask-image: linear-gradient(transparent, #000 60svh, #000 calc(100% - 60svh), transparent);
+    pointer-events: none;
+  }
+  .wide .pin::before { background: linear-gradient(transparent 30%, rgb(var(--shade) / 0.62)); mask-image: none; }
+  .logbook .pin::before { content: none; }
+
+  /* Texts, each with its phone. */
+  .leg { display: block; }
+  .leg .words { padding: 24svh var(--edge) 2.5rem; }
+  .leg :global(.slot) { display: grid; justify-items: center; padding-bottom: 10svh; }
+  .try { padding-left: 1.1rem; border-left: 0.2rem solid var(--airplane); }
+  .try strong { color: #fff; font-weight: 650; }
+
+  /* The landscape alone. */
+  .wide { height: 430svh; }
+  .caption, .aside { position: absolute; inset: auto var(--edge) clamp(2rem, 8svh, 5rem); }
+  .caption { max-width: 38rem; }
+  /* The question, the answer, then the view and nothing else. */
+  #survol .caption { opacity: clamp(0, (0.34 - var(--passed, 0)) * 16, 1); }
+  #survol .aside { opacity: clamp(0, min((var(--passed, 0) - 0.42) * 16, (0.72 - var(--passed, 0)) * 16), 1); max-width: 21em; color: #fff; font-family: var(--font-display); font-size: clamp(1.5rem, 1.1rem + 1.7vw, 2.6rem); line-height: 1.12; letter-spacing: -0.01em; text-wrap: balance; }
+  .landing { height: 260svh; }
+
+  .logbook { height: 260svh; }
+  .logbook .words, .next .words { padding: 6.5rem var(--edge) 0; }
+  .turn { position: absolute; inset: 0; cursor: grab; touch-action: pan-y; }
+  .turn:global(.held) { cursor: grabbing; }
+  dl { margin: 1.3rem 0 0; }
+  dd { margin: 0; color: var(--soft); }
+  .far dd { color: #fff; font-size: clamp(2.1rem, 1.4rem + 2.6vw, 3.9rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
+  .drag { font-size: 0.92em; }
+  .next { min-height: 130svh; }
+
+  fieldset { display: flex; flex-wrap: wrap; gap: 0.55rem; margin: 1.6rem 0 0; padding: 0; border: 0; max-width: 34rem; }
+  legend { margin-bottom: 0.7rem; padding: 0; font-weight: 650; }
+  label { position: relative; cursor: pointer; }
+  label input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+  label span { display: block; padding: 0.55rem 1.1rem; border-radius: 99rem; background: rgb(255 255 255 / 0.15); font-weight: 600; transition: background-color 0.2s, color 0.2s, transform 0.5s var(--spring); }
+  label:hover span { background: rgb(255 255 255 / 0.26); }
+  label:active span { transform: scale(0.95); }
+  label input:checked + span { background: #fff; color: #10182c; }
+  label input:focus-visible + span { outline: 3px solid var(--yellow); outline-offset: 3px; }
+  .result { max-width: 25em; min-height: 4.6em; color: #fff; }
+
+  .trust { display: grid; align-content: center; gap: 1.5rem; min-height: 110svh; padding: 20svh var(--edge); }
+  .trust ul { display: flex; flex-wrap: wrap; gap: 0.6rem 1.8rem; margin-top: 1.6rem; }
+  .trust a { font-weight: 650; }
+  .boarding { display: grid; justify-items: center; align-content: start; min-height: 110svh; padding: 20svh var(--edge) 0; text-align: center; }
+  .boarding p { max-width: 28em; }
+  .boarding :global(.actions) { justify-content: center; }
+
+  @media (min-width: 56rem) {
+    .pitch { inset: 0 auto 0 var(--edge); display: grid; align-content: center; width: min(46vw, 44rem); padding: 3rem 0 0; }
+    .window { inset: 0 max(9vw, var(--edge)) 0 auto; width: min(27vw, 47svh); margin: auto 0; top: 1rem; }
+
+    .group::before { background: linear-gradient(90deg, rgb(var(--shade) / 0.6), rgb(var(--shade) / 0.34) 38%, transparent 66%); }
+    .group.left::before { transform: scaleX(-1); }
+    .wide .pin::before { background: radial-gradient(120% 95% at 0 100%, rgb(var(--shade) / 0.66), transparent 62%); }
+    .group { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 4vw; padding-inline: var(--edge); }
+    .two { grid-template-rows: repeat(2, auto); }
+    .three { grid-template-rows: repeat(3, auto); }
+    .group .leg { display: contents; }
+    .leg .words { display: grid; grid-column: 1; align-content: center; min-height: 118svh; padding: 0; }
+    .left .leg .words { grid-column: 2; }
+    .leg :global(.slot) { grid-column: 2; grid-row: 1 / -1; align-content: start; padding: calc((118svh - var(--phone)) / 2) 0; pointer-events: none; }
+    .left .leg :global(.slot) { grid-column: 1; }
+    /* Every phone stands at the same place: only its screen seems to change. */
+    .leg :global(.phone) { position: sticky; top: calc((100svh - var(--phone)) / 2); opacity: 0; visibility: hidden; transition: opacity 0.5s, visibility 0s 0.5s; }
+    .leg :global(.slot.on .phone) { opacity: 1; visibility: visible; transition: opacity 0.5s, visibility 0s; }
+
+    .logbook .words, .next .words { display: grid; align-content: center; width: min(44vw, 40rem); height: 100svh; padding: 3rem 0 0; margin-left: var(--edge); }
+    .turn { left: 40%; }
+    .trust { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 5vw; align-items: start; }
+    .trust p:first-child { margin-top: 0.3em; }
+  }
+
+  :global(html.offline) .try { color: #fff; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .leg :global(.phone), label span { transition: none; }
+  }
+</style>

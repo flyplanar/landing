@@ -1,0 +1,37 @@
+---
+import { Image } from 'astro:assets';
+import icon from '../assets/brand/icon.png';
+import type { Copy } from '../i18n';
+
+interface Props { t: Copy }
+const { t } = Astro.props;
+---
+<header>
+  <a class="brand" href={t.path} aria-label="Planar">
+    <Image src={icon} alt="" width={36} height={36} densities={[1, 2, 3]} loading="eager" />
+    <span>Planar</span>
+  </a>
+  <a class="language" href={t.other.path} hreflang={t.other.hreflang} lang={t.other.hreflang}>
+    <span aria-hidden="true">{t.other.name}</span><span class="unseen">{t.other.label}</span>
+  </a>
+</header>
+
+<style>
+  header {
+    position: absolute;
+    z-index: 10;
+    inset: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(0.75rem + env(safe-area-inset-top)) var(--edge) 0;
+  }
+  a { display: flex; align-items: center; min-height: 2.75rem; text-decoration: none; }
+  .brand { gap: 0.6rem; font-family: var(--font-display); font-size: 1.45rem; letter-spacing: -0.02em; }
+  .brand:hover { color: #fff; }
+  .brand :global(img) { width: 2.25rem; height: 2.25rem; border-radius: 22.5%; }
+  .language { justify-content: center; min-width: 2.75rem; font-weight: 650; }
+  @media (max-width: 30rem) {
+    .brand span { display: none; }
+  }
+</style>

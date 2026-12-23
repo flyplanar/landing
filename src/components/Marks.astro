@@ -1,0 +1,37 @@
+---
+import type { Town } from '../data/towns';
+import { fill, type Copy } from '../i18n';
+
+interface Props { t: Copy; towns: readonly Town[] }
+const { t, towns } = Astro.props;
+---
+<ul class="marks" aria-label={t.towns.list}>
+  {towns.map(({ name, along, left, heightKm }) => (
+    <li data-town={`${along},${left},${heightKm}`}>
+      <span class="name"><b>{name[t.locale]}</b>{' '}<span class="data">{fill(t.towns.away, { km: String(left) })}</span></span>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .marks { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  li { --line: 0px; --rest: 0px; position: absolute; top: 0; left: 0; visibility: hidden; will-change: transform; }
+  .name {
+    position: absolute;
+    bottom: 100%;
+    left: -0.05rem;
+    padding: 0 0 0.35rem 0.55rem;
+    line-height: 1.1;
+    white-space: nowrap;
+    text-shadow: 0 0.1rem 0.9rem rgb(6 13 34 / 0.75), 0 0 0.2rem rgb(6 13 34 / 0.4);
+  }
+  b { display: block; font-size: 1.1rem; font-weight: 650; }
+  .data { font-size: 0.82rem; opacity: 0.9; }
+  li::before, li::after { content: ''; position: absolute; }
+  li::before { top: -1.9rem; left: 0; width: 1.5px; height: calc(var(--line) + 1.9rem); margin-left: -0.75px; margin-top: var(--rest); background: linear-gradient(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.7)); box-shadow: 0 0 0.4rem rgb(6 13 34 / 0.4); }
+  li::after { top: calc(var(--line) + var(--rest)); left: -0.28rem; width: 0.56rem; height: 0.56rem; margin-top: -0.28rem; border-radius: 50%; background: #fff; box-shadow: 0 0 0 0.22rem rgb(58 123 255 / 0.85), 0 0 1rem rgb(6 13 34 / 0.5); }
+  @media (min-width: 56rem) {
+    b { font-size: 1.3rem; }
+    .data { font-size: 0.92rem; }
+  }
+</style>

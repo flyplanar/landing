@@ -1,0 +1,75 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Picture } from 'astro:assets';
+import type { Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  screen: string;
+  alt: string;
+  clip?: string;
+}
+const { locale, screen, alt, clip } = Astro.props;
+const stills = import.meta.glob<{ default: ImageMetadata }>('../assets/screens/*/*.webp', { eager: true });
+const clips = import.meta.glob<string>('../assets/clips/*/*.mp4', { eager: true, query: '?url', import: 'default' });
+const still = stills[`../assets/screens/${locale}/${screen}.webp`];
+const film = clip && clips[`../assets/clips/${locale}/${clip}.mp4`];
+if (!still) throw new Error(`No capture called ${screen} in ${locale}`);
+if (clip && !film) throw new Error(`No clip called ${clip} in ${locale}`);
+---
+<div class="slot" data-phone>
+  <div class="phone">
+    <div class="screen">
+      <Picture src={still.default} alt={alt} formats={['avif', 'webp']} widths={[320, 480, 640, 820]} sizes="(min-width: 56rem) 20rem, 17rem" quality={62} loading="lazy" decoding="async" />
+      {film && <video data-clip={film} muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1" />}
+    </div>
+  </div>
+</div>
+
+<style>
+  .phone {
+    --height: var(--phone);
+    position: relative;
+    height: var(--height);
+    aspect-ratio: 1262 / 2678;
+    padding: calc(var(--height) * 0.0105);
+    border-radius: calc(var(--height) * 0.0845);
+    background: linear-gradient(135deg, #565d6f, #23283a 22%, #10131d 50%, #2b3145 82%, #6a7286);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.18),
+      inset 0 0 0 calc(var(--height) * 0.0042) rgb(8 10 18 / 0.55),
+      0 calc(var(--height) * 0.045) calc(var(--height) * 0.11) rgb(3 7 22 / 0.5),
+      0 calc(var(--height) * 0.012) calc(var(--height) * 0.03) rgb(3 7 22 / 0.4);
+  }
+  /* Side buttons. */
+  .phone::before, .phone::after {
+    content: '';
+    position: absolute;
+    width: calc(var(--height) * 0.004);
+    border-radius: 1px;
+    background: #3a4157;
+  }
+  .phone::before { left: calc(var(--height) * -0.003); top: 21%; height: 7.5%; box-shadow: 0 calc(var(--height) * 0.092) #3a4157, 0 calc(var(--height) * -0.062) 0 calc(var(--height) * -0.0001) #3a4157; }
+  .phone::after { right: calc(var(--height) * -0.003); top: 26%; height: 11.5%; }
+  .screen {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    border-radius: calc(var(--height) * 0.074);
+    background: #000;
+    /* Safari only clips a moving video when the corner has its own layer. */
+    transform: translateZ(0);
+  }
+  .screen :global(picture), .screen :global(img) { display: block; width: 100%; height: 100%; }
+  .screen :global(img) { object-fit: cover; }
+  .screen video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .screen video:global(.playing) { opacity: 1; }
+</style>
