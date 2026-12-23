@@ -72,6 +72,10 @@ export interface Landscape {
   ready: Promise<void>;
   resize(width: number, height: number): void;
   draw(camera: Camera, look: Look, time: number, scissor?: readonly [number, number, number, number]): void;
+  /** Turns the camera without drawing anything. */
+  look(camera: Camera): void;
+  /** Screen position, from -1 to 1, of a direction; z is negative when it is behind. */
+  towards(ray: Vec3): Vec3;
   /** Lens and axes of the last camera, for what is drawn over the landscape. */
   lens(): readonly number[];
   view(): Float32Array;
@@ -226,6 +230,12 @@ export function createLandscape(gl: WebGL2RenderingContext, detail: 'high' | 'lo
       sky.texture('u_noise', noise, 0);
       gl.bindVertexArray(empty);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+    },
+    look: setCamera,
+    towards(ray) {
+      const at = (o: number) => ray[0] * basis[o]! + ray[1] * basis[o + 1]! + ray[2] * basis[o + 2]!;
+      const w = at(6);
+      return [at(0) / w / lens[0] + lens[2], at(3) / w / lens[1] + lens[3], w];
     },
     lens: () => lens,
     view: () => basis,

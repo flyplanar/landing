@@ -31,6 +31,25 @@ vec2 hash2(vec2 p) {
 
 vec3 screen(vec3 a, vec3 b) { return 1. - (1. - clamp(a, 0., 1.)) * (1. - clamp(b, 0., 1.)); }
 
+/** Stars, drawn on the faces of a cube so that they are as dense everywhere. */
+float starsAt(vec3 ray) {
+  vec3 size = abs(ray);
+  float face = max(size.x, max(size.y, size.z));
+  vec2 p = size.z == face ? ray.xy / face : size.y == face ? ray.xz / face + 7. : ray.zy / face + 13.;
+  float pixel = length(fwidth(ray)) * .7 / face;
+  float light = 0.;
+  for (int k = 0; k < 2; k++) {
+    float many = 30. + float(k) * 24.;
+    vec2 q = p * many + float(k) * 17.3;
+    vec2 r = hash2(floor(q)), s = hash2(floor(q) + 91.7);
+    float magnitude = pow(s.x, 7.);
+    float radius = pixel * many * mix(.75, 1.5, magnitude);
+    float twinkle = .8 + .2 * sin(u_time * (1.2 + s.y * 2.4) + s.x * 60.);
+    light += smoothstep(radius, radius * .2, length(fract(q) - .15 - r * .7)) * step(.55, s.y) * mix(.16, 1., magnitude) * twinkle;
+  }
+  return light;
+}
+
 /** Colour of the sky alone. `lift` is the sine of the angle above the horizon. */
 vec3 skyAt(vec3 ray, float lift) {
   float e = max(lift, 0.);
@@ -68,7 +87,7 @@ float shape(vec2 at, float blur) {
 /** Small billows, round in the three directions: two slices of the flat noise, blended with height. */
 float billows(vec2 at, float up, float blur) {
   float slice = floor(up), next = up - slice;
-  vec2 p = (at + vec2(u_time * .016, 0.)) / 23.;
+  vec2 p = (at + vec2(u_time * .016, 0.)) / 27.;
   float a = textureLod(u_noise, p + slice * vec2(.37, .71), blur).b;
   float b = textureLod(u_noise, p + (slice + 1.) * vec2(.37, .71), blur).b;
   return mix(a, b, next * next * (3. - 2. * next));
@@ -114,9 +133,9 @@ vec4 clouds(vec3 ray, float limit, vec2 pixel) {
     float broad = shape(at, blur);
     float top = cover(broad + .13);
     if (top > h) {
-      top = cover(broad + billows(at, h * thickness * 1.9, blur + .9) * .2);
+      top = cover(broad + billows(at, h * thickness * 1.7, blur + 1.7) * .2);
     }
-    float density = smoothstep(0., u_deck.w, top - h) * smoothstep(-.02, .1, h);
+    float density = smoothstep(0., u_deck.w * (1. + t * .012), top - h) * smoothstep(-.02, .1, h);
     if (density > .004) {
       // Lit where the clouds get lower towards the sun; dark in the creases.
       float beside = cover(shape(at + towardsSun * 1.1, blur + .3) + .1);

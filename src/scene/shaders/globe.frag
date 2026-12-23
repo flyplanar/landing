@@ -26,16 +26,21 @@ vec2 hash2(vec2 p) {
 
 vec3 screen(vec3 a, vec3 b) { return 1. - (1. - clamp(a, 0., 1.)) * (1. - clamp(b, 0., 1.)); }
 
-float stars(vec3 ray) {
-  vec2 p = ray.xy / max(ray.z, .2) * 46.;
+/** Same stars as over the landscape (air.glsl). */
+float starsAt(vec3 ray) {
+  vec3 size = abs(ray);
+  float face = max(size.x, max(size.y, size.z));
+  vec2 p = size.z == face ? ray.xy / face : size.y == face ? ray.xz / face + 7. : ray.zy / face + 13.;
+  float pixel = length(fwidth(ray)) * .7 / face;
   float light = 0.;
   for (int k = 0; k < 2; k++) {
-    vec2 q = p * (1. + float(k) * .9) + float(k) * 17.3;
-    vec2 i = floor(q);
-    vec2 r = hash2(i), s = hash2(i + 91.7);
-    float size = fwidth(q.y) * mix(.7, 1.35, s.x * s.x);
-    float twinkle = .78 + .22 * sin(u_time * (1.2 + s.y * 2.4) + s.x * 60.);
-    light += smoothstep(size, size * .25, length(fract(q) - .15 - r * .7)) * step(.62, s.y) * mix(.25, 1., pow(s.x, 5.)) * twinkle;
+    float many = 30. + float(k) * 24.;
+    vec2 q = p * many + float(k) * 17.3;
+    vec2 r = hash2(floor(q)), s = hash2(floor(q) + 91.7);
+    float magnitude = pow(s.x, 7.);
+    float radius = pixel * many * mix(.75, 1.5, magnitude);
+    float twinkle = .8 + .2 * sin(u_time * (1.2 + s.y * 2.4) + s.x * 60.);
+    light += smoothstep(radius, radius * .2, length(fract(q) - .15 - r * .7)) * step(.55, s.y) * mix(.16, 1., magnitude) * twinkle;
   }
   return light;
 }
@@ -49,7 +54,7 @@ void main() {
   float cover = along > 0. ? clamp((1. - closest) / pixel + .5, 0., 1.) : 0.;
 
   vec3 space = mix(vec3(.012, .024, .066), vec3(.02, .045, .11), smoothstep(1.9, 1., closest));
-  vec3 c = space + stars(u_view * ray) * (1. - cover);
+  vec3 c = space + starsAt(u_view * ray) * (1. - cover);
 
   // The thin air seen edge-on, brighter on the side of the sun.
   vec3 edge = normalize(ray * along - u_centre);

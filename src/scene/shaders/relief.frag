@@ -51,24 +51,28 @@ void main() {
   if (wet > 0.) c = mix(c, waterAt(ray, v_place, far), wet);
 
   if (u_night.x > .01) {
+    float land = 1. - wet;
     float lamps = surface.r, halo = textureLod(u_surface, v_uv, 3.).r;
     // The picture has one value every 300 m. Points are drawn inside it, finer and finer as they
-    // come closer, so that a town is always made of small lights.
+    // come closer, so that a town is always made of small lights. They gather along its streets.
     float spread = max(length(fwidth(v_place)), 1e-4);
+    float street = 1. - abs(textureLod(u_noise, v_place / 5.3, 0.).r * 2. - 1.);
+    float avenue = 1. - abs(textureLod(u_noise, v_place.yx / 11. + .3, 0.).g * 2. - 1.);
+    float busy = clamp(lamps * (.34 + 1.1 * pow(street, 9.) + .9 * pow(avenue, 11.)), 0., 1.);
     float light = 0., drawn = 0.;
-    for (int k = 0; k < 4; k++) {
-      float size = .035 * pow(2.7, float(k));
+    for (int k = 0; k < 5; k++) {
+      float size = .021 * pow(2.2, float(k));
       float pixels = size / spread;
-      float seen = smoothstep(1.6, 3.2, pixels) * (1. - smoothstep(9., 17., pixels));
+      float seen = smoothstep(1.7, 2.8, pixels) * (1. - smoothstep(5.2, 9., pixels));
       if (seen <= 0.) continue;
       vec2 cell = v_place / size + float(k) * 7.7, r = hash2(floor(cell) + float(k) * 41.);
-      float bright = step(1. - lamps * .62, r.x) * mix(.45, 1.5, r.y * r.y);
-      light += smoothstep(.27, .03, length(fract(cell) - .18 - hash2(r * 91.) * .64)) * bright * seen;
+      float bright = step(1. - busy * 1.1, r.x) * mix(.4, 1.9, r.y * r.y * r.y);
+      light += smoothstep(.3, .04, length(fract(cell) - .22 - hash2(r * 91.) * .56)) * bright * seen;
       drawn += seen;
     }
-    light = mix(lamps * lamps * .5, light * 1.25, clamp(drawn, 0., 1.));
-    vec3 warm = mix(vec3(1., .55, .2), vec3(1., .82, .55), smoothstep(.2, .95, lamps));
-    c = screen(c, (warm * light + vec3(1., .42, .13) * halo * halo * .42) * u_night.x);
+    light = mix(busy * lamps * .8, light * 1.5, clamp(drawn, 0., 1.)) * land;
+    vec3 warm = mix(vec3(1., .58, .24), vec3(1., .84, .6), smoothstep(.2, .95, busy));
+    c = screen(c, (warm * light + vec3(1., .46, .17) * (halo * halo * .2 + busy * busy * .26) * mix(.45, 1., land)) * u_night.x);
   }
 
   float veil = hazeTo(far, v_height);

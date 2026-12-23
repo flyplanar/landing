@@ -53,6 +53,16 @@ export const LOOKS = {
     cloudLight: hex('#FFBE94'), cloudShade: hex('#6B3F7E'),
     colour: 0.3, brightness: 1.0, snowLine: 1.7, snow: 1, night: 0, stars: 0.12, grey: 0.85,
   },
+  /** The sun is up, still low, and warms the top of the clouds. */
+  morning: {
+    sky: sky('#FFDDB0', '#C3D3EA', '#5F9FE0', '#1F5FBE'),
+    sun: [34, 9], sunColour: hex('#FFE0AE'), glow: 0.75, disc: 1,
+    light: hex('#FFDDB4'), strength: 1.6, litAbove: -1, shade: hex('#5D73AE'),
+    haze: 0.003, hazeTop: 1.6, mist: 0.35,
+    cover: 0.6, cloudBase: 1.1, cloudTop: 3.7, softness: 0.16,
+    cloudLight: hex('#FFF1DE'), cloudShade: hex('#8E9CC6'),
+    colour: 0.34, brightness: 1.1, snowLine: 1.7, snow: 1, night: 0, stars: 0, grey: 0.2,
+  },
   day: {
     sky: sky('#CFE9F7', '#7CC4EE', '#2F86D6', '#0B4FC4'),
     sun: [62, 38], sunColour: hex('#FFF3D6'), glow: 0.55, disc: 1,
@@ -91,3 +101,14 @@ export const LOOKS = {
     colour: 0.2, brightness: 0.9, snowLine: 1.7, snow: 0.9, night: 1, stars: 1, grey: 1,
   },
 } satisfies Record<string, Look>;
+
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+
+/** Halfway between two lights. Every field is a number or a list of numbers. */
+export function mixLooks(a: Look, b: Look, t: number): Look {
+  if (t <= 0 || a === b) return a;
+  if (t >= 1) return b;
+  const blend = (x: unknown, y: unknown): unknown =>
+    typeof x === 'number' ? mix(x, y as number, t) : (x as unknown[]).map((v, i) => blend(v, (y as unknown[])[i]));
+  return Object.fromEntries(Object.entries(a).map(([key, value]) => [key, blend(value, b[key as keyof Look])])) as unknown as Look;
+}
