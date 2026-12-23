@@ -57,7 +57,7 @@ The scene is WebGL 2, without a library.
 - **With reduced motion**, clips do not play on their own and the camera no longer drifts.
 - **Offline**, the page opens in airplane mode after a first visit, like the app. `integrations/service-worker.ts` lists what it keeps.
 
-There is no cookie, no tracker and no request to another site.
+There is no cookie and no request to another site.
 
 ## Make the pictures again
 

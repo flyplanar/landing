@@ -107,7 +107,7 @@ export const en: Copy = {
     screen: 'Planar: Léa’s flights, with New York to Nice planned for tomorrow.',
   },
   trust: {
-    title: 'No\u00a0account, no\u00a0ads, no\u00a0trackers',
+    title: 'No\u00a0account, no\u00a0ads',
     body: 'In flight, your position stays on your phone. The app is open source, under the MIT licence: you can read all of its code.',
     server: 'Want a backup at home? Set up your own Planar server, open source too: it keeps your flights and replays them in a web logbook.',
     app: 'App source code',

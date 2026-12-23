@@ -108,7 +108,7 @@ export const fr: Copy = {
     screen: 'Écran de Planar : les vols de Léa, avec un New York–Nice prévu demain.',
   },
   trust: {
-    title: 'Sans compte, sans\u00a0pub, sans\u00a0traceur',
+    title: 'Sans compte, sans\u00a0pub',
     body: 'En vol, ta position reste sur ton téléphone. L’app est open source, sous licence MIT : tu peux lire tout son code.',
     server: 'Tu veux une sauvegarde chez toi ? Installe ton propre serveur Planar, open source lui aussi : il garde tes vols et les rejoue dans un carnet web.',
     app: 'Code de l’app',
