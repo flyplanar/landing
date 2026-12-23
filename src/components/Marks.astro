@@ -15,7 +15,8 @@ const { t, towns } = Astro.props;
 
 <style>
   .marks { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-  li { --line: 0px; --rest: 0px; position: absolute; top: 0; left: 0; visibility: hidden; will-change: transform; }
+  /* Lines grow with transforms: their length changes with every frame, and the page must not be laid out again. */
+  li { --line: 0; --rest: 0; --tall: 0; position: absolute; top: 0; left: 0; visibility: hidden; will-change: transform; }
   .name {
     position: absolute;
     bottom: 100%;
@@ -28,8 +29,8 @@ const { t, towns } = Astro.props;
   b { display: block; font-size: 1.1rem; font-weight: 650; }
   .data { font-size: 0.82rem; opacity: 0.9; }
   li::before, li::after { content: ''; position: absolute; }
-  li::before { top: -1.9rem; left: 0; width: 1.5px; height: calc(var(--line) + 1.9rem); margin-left: -0.75px; margin-top: var(--rest); background: linear-gradient(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.7)); box-shadow: 0 0 0.4rem rgb(6 13 34 / 0.4); }
-  li::after { top: calc(var(--line) + var(--rest)); left: -0.28rem; width: 0.56rem; height: 0.56rem; margin-top: -0.28rem; border-radius: 50%; background: #fff; box-shadow: 0 0 0 0.22rem rgb(58 123 255 / 0.85), 0 0 1rem rgb(6 13 34 / 0.5); }
+  li::before { top: -30px; left: 0; width: 1.5px; height: 100px; margin-left: -0.75px; transform: translateY(calc(var(--rest) * 1px)) scaleY(var(--tall)); transform-origin: top; background: linear-gradient(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.7)); box-shadow: 0 0 0.4rem rgb(6 13 34 / 0.4); }
+  li::after { top: 0; left: -0.28rem; width: 0.56rem; height: 0.56rem; margin-top: -0.28rem; transform: translateY(calc((var(--line) + var(--rest)) * 1px)); border-radius: 50%; background: #fff; box-shadow: 0 0 0 0.22rem rgb(58 123 255 / 0.85), 0 0 1rem rgb(6 13 34 / 0.5); }
   @media (min-width: 56rem) and (min-height: 32rem) {
     b { font-size: 1.3rem; }
     .data { font-size: 0.92rem; }

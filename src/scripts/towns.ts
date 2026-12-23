@@ -57,8 +57,10 @@ export function createTowns(section: HTMLElement): { measure(): void; update(fra
         style.visibility = 'visible';
         style.opacity = String(clamp(mark.shown * 1.6 - 0.6));
         style.transform = `translate3d(${at.x.toFixed(1)}px, ${top.toFixed(1)}px, 0)`;
-        style.setProperty('--line', `${(length * mark.shown).toFixed(1)}px`);
-        style.setProperty('--rest', `${(length * (1 - mark.shown)).toFixed(1)}px`);
+        style.setProperty('--line', (length * mark.shown).toFixed(1));
+        style.setProperty('--rest', (length * (1 - mark.shown)).toFixed(1));
+        // The line is 100 pixels tall before it is stretched, and runs 30 pixels along the name.
+        style.setProperty('--tall', ((length * mark.shown + 30) / 100).toFixed(3));
       });
     },
   };
