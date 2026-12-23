@@ -20,7 +20,7 @@ if (clip && !film) throw new Error(`No clip called ${clip} in ${locale}`);
 <div class="slot" data-phone>
   <div class="phone">
     <div class="screen">
-      <Picture src={still.default} alt={alt} formats={['avif', 'webp']} widths={[320, 480, 640, 820]} sizes="(min-width: 56rem) 20rem, 17rem" quality={62} loading="lazy" decoding="async" />
+      <Picture src={still.default} alt={alt} formats={['avif']} fallbackFormat="webp" widths={[320, 480, 640, 820]} sizes="(min-width: 56rem) 20rem, 17rem" quality={62} loading="lazy" decoding="async" />
       {film && <video data-clip={film} muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1" />}
     </div>
   </div>

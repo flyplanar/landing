@@ -6,46 +6,60 @@ interface Mark {
   along: number;
   left: number;
   height: number;
+  /** Row of the label, and where it is on its way there. */
   row: number;
   shown: number;
+  width: number;
 }
 
+/** Height of a row of labels, pixels. */
+const ROW = 46;
+
 export function createTowns(section: HTMLElement): { measure(): void; update(frame: Frame): void } {
-  const marks: Mark[] = [...section.querySelectorAll<HTMLElement>('[data-town]')].map((element, index) => {
+  const marks: Mark[] = [...section.querySelectorAll<HTMLElement>('[data-town]')].map((element) => {
     const [along = 0, left = 0, height = 0] = (element.dataset.town ?? '').split(',').map(Number);
-    return { element, along, left, height, row: index % 3, shown: 0 };
+    return { element, along, left, height, row: 0, shown: 0, width: 0 };
   });
+  const caption = section.querySelector<HTMLElement>('[data-caption]');
   let place = { top: 0, height: 1 };
+  /** The corner that the text keeps for itself. */
+  let text = { right: 0, top: 0 };
 
   return {
     measure() {
       place = box(section);
+      for (const mark of marks) mark.width = (mark.element.firstElementChild as HTMLElement).offsetWidth;
+      if (caption) text = { right: caption.offsetLeft + caption.offsetWidth, top: caption.offsetTop };
     },
     update({ y, height, stage, elapsed, still }) {
       section.style.setProperty('--passed', clamp((y - place.top) / Math.max(1, place.height - height)).toFixed(3));
       const inside = y > place.top - height * 0.35 && y < place.top + place.height - height * 0.7;
-      section.classList.toggle('named', inside);
       if (!inside && marks.every((mark) => mark.shown === 0)) return;
       const ceiling = clamp(height * 0.2, 118, 190);
-      for (const mark of marks) {
-        const at = stage.locate(mark.along, mark.height, mark.left);
-        const wide = mark.element.firstElementChild as HTMLElement;
-        const margin = Math.min(90, stage.width * 0.18);
-        const visible = inside && at !== null && at.x > margin * 0.6 && at.x < stage.width - margin && at.y > ceiling + 70 && at.y < stage.height * 0.97;
-        mark.shown = still ? Number(visible) : clamp(mark.shown + (visible ? elapsed : -elapsed) / 420);
+      const placed = marks.map((mark) => ({ mark, at: stage.locate(mark.along, mark.height, mark.left) }))
+        .sort((a, b) => (a.at?.x ?? 0) - (b.at?.x ?? 0));
+
+      placed.forEach(({ mark, at }, index) => {
         const { style } = mark.element;
+        const visible = inside && at !== null && at.x > 14 && at.x < stage.width - mark.width - 14 && at.y > ceiling + 70 && at.y < height * 0.97
+          && !(at.x < text.right && at.y > text.top - 30);
+        mark.shown = still ? Number(visible) : clamp(mark.shown + (visible ? elapsed : -elapsed) / 420);
         if (mark.shown === 0 || !at) {
           style.visibility = 'hidden';
-          continue;
+          return;
         }
-        const top = ceiling + mark.row * 46;
-        const length = Math.max(0, at.y - top - wide.offsetHeight);
+        // Lines never cross a name: a town goes one row below the names that reach over it.
+        const over = placed.slice(0, index).filter((other) => other.mark.shown > 0 && other.at && other.at.x + other.mark.width + 10 > at.x);
+        const wanted = over.reduce((row, other) => Math.max(row, Math.round(other.mark.row) + 1), 0);
+        mark.row = mark.shown < 0.2 || still ? wanted : mark.row + (wanted - mark.row) * (1 - Math.exp(-elapsed / 160));
+        const top = ceiling + mark.row * ROW;
+        const length = Math.max(0, at.y - top);
         style.visibility = 'visible';
         style.opacity = String(clamp(mark.shown * 1.6 - 0.6));
         style.transform = `translate3d(${at.x.toFixed(1)}px, ${top.toFixed(1)}px, 0)`;
         style.setProperty('--line', `${(length * mark.shown).toFixed(1)}px`);
         style.setProperty('--rest', `${(length * (1 - mark.shown)).toFixed(1)}px`);
-      }
+      });
     },
   };
 }

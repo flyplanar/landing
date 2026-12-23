@@ -3,7 +3,7 @@ import { clamp, box, type Frame } from './frame.ts';
 
 const ROUTE_KM = 694;
 
-export function createIsland(): { measure(): void; update(frame: Frame): void } | null {
+export function createIsland(): { measure(): void; update(frame: Pick<Frame, 'y' | 'now'>): void } | null {
   const island = document.querySelector<HTMLElement>('[data-island]');
   const button = island?.querySelector<HTMLButtonElement>('button');
   const menu = island?.querySelector<HTMLElement>('[data-menu]');

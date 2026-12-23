@@ -1,5 +1,5 @@
 ---
-import { LINKS } from '../config';
+import { LINKS, STORES } from '../config';
 import { DESTINATIONS, EARTH_LAP_KM, extraNanoseconds, flightKm, LOGBOOK, MOON_KM } from '../data/flights';
 import { COAST, TOWNS } from '../data/towns';
 import { copy, fill, type Locale } from '../i18n';
@@ -11,6 +11,7 @@ import Header from './Header.astro';
 import Island from './Island.astro';
 import Marks from './Marks.astro';
 import Phone from './Phone.astro';
+import stills from '../styles/stills.css?url';
 
 interface Props { locale: Locale }
 const { locale } = Astro.props;
@@ -22,10 +23,13 @@ const first = flightKm(['CDG', DESTINATIONS[0]!]);
 const result = fill(t.next.result, { km: whole.format(first), laps: whole.format((first / EARTH_LAP_KM) * 100), ns: whole.format(extraNanoseconds(first)) });
 /** A sentence with a figure that the page keeps up to date. */
 const around = (sentence: string) => sentence.split('{part}') as [string, string];
+const [flightsBefore, flightsAfter] = around(t.logbook.flights);
 const [lapsBefore, lapsAfter] = around(t.logbook.laps);
 const [moonBefore, moonAfter] = around(t.logbook.moon);
+const released = Object.values(STORES).some(Boolean);
 ---
 <Base t={t}>
+  <link slot="head" rel="stylesheet" href={stills} media="(scripting: none)" data-stills />
   <a class="skip" href="#top">{t.skip}</a>
   <canvas class="scene" data-scene aria-hidden="true"></canvas>
   <Header t={t} />
@@ -46,8 +50,8 @@ const [moonBefore, moonAfter] = around(t.logbook.moon);
     </section>
 
     <div class="group right three" data-group>
-      <section class="leg" id="preparer" aria-labelledby="preparer-title">
-        <div class="words" data-leg data-shots="prepare">
+      <section class="leg" aria-labelledby="preparer-title">
+        <div class="words" id="preparer" data-leg data-shots="prepare">
           <h2 id="preparer-title">{t.prepare.title}</h2>
           <p>{t.prepare.body}</p>
           <p>{t.prepare.note}</p>
@@ -63,8 +67,8 @@ const [moonBefore, moonAfter] = around(t.logbook.moon);
         </div>
         <Phone locale={locale} screen="flight" alt={t.weather.screen} />
       </section>
-      <section class="leg" id="mode-avion" aria-labelledby="mode-avion-title">
-        <div class="words" data-leg data-shots="airplane">
+      <section class="leg" aria-labelledby="mode-avion-title">
+        <div class="words" id="mode-avion" data-leg data-shots="airplane">
           <h2 id="mode-avion-title">{t.airplane.title}</h2>
           <p>{t.airplane.body}</p>
           <p class="try"><strong>{t.airplane.page}</strong>{' '}<span data-offline-note data-saved={t.airplane.saved} data-proof={t.airplane.proof} role="status"></span></p>
@@ -73,20 +77,20 @@ const [moonBefore, moonAfter] = around(t.logbook.moon);
       </section>
     </div>
 
-    <section class="wide" id="survol" data-towns data-shots="towns alps summits plain" aria-labelledby="survol-title">
+    <section class="wide" id="survol" data-towns data-shots="towns valley alps summits plain" aria-labelledby="survol-title">
       <div class="pin">
         <Marks t={t} towns={TOWNS} />
-        <div class="caption words">
+        <div class="caption" data-caption>
           <h2 id="survol-title">{t.towns.title}</h2>
           <p>{t.towns.body}</p>
         </div>
-        <p class="aside words">{t.towns.alps}</p>
+        <p class="aside">{t.towns.alps}</p>
       </div>
     </section>
 
     <div class="group left two" data-group>
-      <section class="leg" id="cockpit" aria-labelledby="cockpit-title">
-        <div class="words" data-leg data-shots="cockpit">
+      <section class="leg" aria-labelledby="cockpit-title">
+        <div class="words" id="cockpit" data-leg data-shots="cockpit">
           <h2 id="cockpit-title">{t.cockpit.title}</h2>
           <p>{t.cockpit.body}</p>
         </div>
@@ -104,7 +108,7 @@ const [moonBefore, moonAfter] = around(t.logbook.moon);
     <section class="wide landing" data-arrival data-towns data-shots="landing arrival stars" aria-labelledby="arrivee-title">
       <div class="pin">
         <Marks t={t} towns={COAST} />
-        <div class="caption words">
+        <div class="caption" data-caption>
           <h2 id="arrivee-title">{t.arrival.title}</h2>
           <p>{t.arrival.body}</p>
         </div>
@@ -117,13 +121,13 @@ const [moonBefore, moonAfter] = around(t.logbook.moon);
         <div class="words">
           <h2 id="carnet-title">{t.logbook.title}</h2>
           <p>{t.logbook.body}</p>
-          <dl>
-            <div class="far"><dt class="unseen"><span data-flights>{LOGBOOK.length}</span> {t.logbook.flights}</dt><dd class="data"><span data-km>{whole.format(total)}</span> km</dd></div>
-            <dd>{lapsBefore}<span data-laps>{whole.format((total / EARTH_LAP_KM) * 100)}</span>{lapsAfter}</dd>
-            <dd>{moonBefore}<span data-moon>{whole.format((total / MOON_KM) * 100)}</span>{moonAfter}</dd>
-          </dl>
-          <p class="drag">{t.logbook.drag}</p>
+          <p class="far"><span class="data"><span data-km>{whole.format(total)}</span> km</span>{' '}<span class="flights">{flightsBefore}<span data-flights>{LOGBOOK.length}</span>{flightsAfter}</span></p>
+          <ul class="counts">
+            <li>{lapsBefore}<span data-laps>{whole.format((total / EARTH_LAP_KM) * 100)}</span>{lapsAfter}</li>
+            <li>{moonBefore}<span data-moon>{whole.format((total / MOON_KM) * 100)}</span>{moonAfter}</li>
+          </ul>
         </div>
+        <p class="drag">{t.logbook.drag}</p>
       </div>
     </section>
 
@@ -141,17 +145,24 @@ const [moonBefore, moonAfter] = around(t.logbook.moon);
       </div>
     </section>
 
-    <div class="group right two" data-group>
+    <div class="group right three" data-group>
+      <section class="leg" aria-labelledby="rempli-title">
+        <div class="words" data-leg data-shots="own">
+          <h2 id="rempli-title">{t.own.title}</h2>
+          <p>{t.own.body}</p>
+          <p>{t.own.imports}</p>
+        </div>
+        <Phone locale={locale} screen="logbook" clip="logbook-globe" alt={t.own.screen} />
+      </section>
       <section class="leg" aria-labelledby="perspective-title">
         <div class="words" data-leg data-shots="fun">
           <h2 id="perspective-title">{t.fun.title}</h2>
           <p>{t.fun.body}</p>
-          <p>{t.fun.imports}</p>
         </div>
         <Phone locale={locale} screen="logbook-fun" alt={t.fun.screen} />
       </section>
-      <section class="leg" id="amis" aria-labelledby="amis-title">
-        <div class="words" data-leg data-shots="friends">
+      <section class="leg" aria-labelledby="amis-title">
+        <div class="words" id="amis" data-leg data-shots="friends">
           <h2 id="amis-title">{t.friends.title}</h2>
           <p>{t.friends.body}</p>
         </div>
@@ -172,10 +183,12 @@ const [moonBefore, moonAfter] = around(t.logbook.moon);
       </div>
     </section>
 
-    <section class="boarding" data-shots="boarding" aria-labelledby="embarquement-title">
-      <h2 id="embarquement-title">{t.boarding.title}</h2>
-      <p>{t.boarding.body}</p>
-      <Actions t={t} />
+    <section class="boarding" data-shots="boarding sunrise" aria-labelledby="embarquement-title">
+      <div class="pin">
+        <h2 id="embarquement-title">{released ? t.boarding.openTitle : t.boarding.title}</h2>
+        <p>{released ? t.boarding.openBody : t.boarding.body}</p>
+        <Actions t={t} alone />
+      </div>
     </section>
   </main>
 
@@ -196,31 +209,30 @@ const [moonBefore, moonAfter] = around(t.logbook.moon);
 
   /* The first screen is the inside of the cabin; scrolling goes through the window. */
   .hero { --through: 0; height: 230svh; }
-  .pin { position: sticky; top: 0; height: 100svh; min-height: 34rem; overflow: clip; }
+  .pin { position: sticky; top: 0; height: 100svh; overflow: clip; }
+  .hero .pin { display: flex; flex-direction: column; align-items: center; }
+  .window { order: -1; flex: 0 1 min(85vw, 44svh); min-height: 0; aspect-ratio: 1 / 1.42; margin-block: 4.9rem auto; }
+  .blind { position: absolute; top: 0; left: 50%; width: 62%; height: 3.5rem; border-radius: 1rem; cursor: grab; touch-action: none; }
+  .blind:active { cursor: grabbing; }
+  .window { position: relative; }
   .pitch {
-    position: absolute;
-    inset: auto var(--edge) 0;
-    padding-bottom: clamp(1.5rem, 5svh, 3.5rem);
+    width: 100%;
+    padding: 2.4rem var(--edge) clamp(1.25rem, 4svh, 3.5rem);
     opacity: calc(1 - var(--through) * 3.4);
     transform: translateY(calc(var(--through) * -22svh));
   }
+  /* As large as its longest line allows ("Place côté", "seat, please"), so that it always takes two. */
+  .pitch h1 { --column: calc(100vw - 2 * var(--edge)); font-size: min(clamp(2.6rem, min(1.35rem + 7vw, 17svh), 7.25rem), var(--column) / 5.8); }
+  .pitch h1:lang(en) { font-size: min(clamp(2.4rem, min(1.35rem + 7vw, 17svh), 7.25rem), var(--column) / 6.65); }
   .pitch p { max-width: 27em; margin-top: 1em; }
-  .window { position: absolute; inset: 4.6rem 0 auto; width: min(60vw, 31svh, 21rem); aspect-ratio: 1 / 1.42; margin-inline: auto; }
-  .blind { position: absolute; top: 0; left: 50%; width: 62%; height: 3.5rem; border-radius: 1rem; cursor: grab; touch-action: none; }
-  .blind:active { cursor: grabbing; }
 
   /* Words stand on the landscape itself: the night comes in from their side to keep them readable. */
   .group, .wide, .next, .trust { --shade: 6 13 34; position: relative; isolation: isolate; }
-  .group::before, .wide .pin::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    background: rgb(var(--shade) / 0.46);
-    mask-image: linear-gradient(transparent, #000 60svh, #000 calc(100% - 60svh), transparent);
-    pointer-events: none;
-  }
-  .wide .pin::before { background: linear-gradient(transparent 30%, rgb(var(--shade) / 0.62)); mask-image: none; }
+  .group::before, .leg .words::before, .wide .pin::before { content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none; }
+  .group::before { content: none; }
+  .leg .words { position: relative; isolation: isolate; }
+  .leg .words::before { inset: 11svh 0 -7rem; background: rgb(var(--shade) / 0.56); mask-image: linear-gradient(transparent, #000 13svh, #000 calc(100% - 9rem), transparent); }
+  .wide .pin::before { background: linear-gradient(transparent 34%, rgb(var(--shade) / 0.66)); opacity: clamp(0, (0.82 - var(--passed, 0)) * 8, 1); }
   .logbook .pin::before { content: none; }
 
   /* Texts, each with its phone. */
@@ -234,44 +246,52 @@ const [moonBefore, moonAfter] = around(t.logbook.moon);
   .wide { height: 430svh; }
   .caption, .aside { position: absolute; inset: auto var(--edge) clamp(2rem, 8svh, 5rem); }
   .caption { max-width: 38rem; }
-  /* The question, the answer, then the view and nothing else. */
+  .landing .caption { opacity: clamp(0, (0.68 - var(--passed, 0)) * 12, 1); }
+  /* The question, the answer, then the view and nothing else: the names come back over the plain. */
+  #survol :global(.marks) { opacity: clamp(0, max((0.4 - var(--passed, 0)) * 16, (var(--passed, 0) - 0.72) * 16), 1); }
   #survol .caption { opacity: clamp(0, (0.34 - var(--passed, 0)) * 16, 1); }
   #survol .aside { opacity: clamp(0, min((var(--passed, 0) - 0.42) * 16, (0.72 - var(--passed, 0)) * 16), 1); max-width: 21em; color: #fff; font-family: var(--font-display); font-size: clamp(1.5rem, 1.1rem + 1.7vw, 2.6rem); line-height: 1.12; letter-spacing: -0.01em; text-wrap: balance; }
   .landing { height: 260svh; }
 
   .logbook { height: 260svh; }
-  .logbook .words, .next .words { padding: 6.5rem var(--edge) 0; }
+  .logbook .words, .next .words { padding: 5.4rem var(--edge) 0; }
+  .logbook .words { position: relative; pointer-events: none; }
   .turn { position: absolute; inset: 0; cursor: grab; touch-action: pan-y; }
   .turn:global(.held) { cursor: grabbing; }
-  dl { margin: 1.3rem 0 0; }
-  dd { margin: 0; color: var(--soft); }
-  .far dd { color: #fff; font-size: clamp(2.1rem, 1.4rem + 2.6vw, 3.9rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
-  .drag { font-size: 0.92em; }
+  .far { margin-top: 0.75rem; color: #fff; font-size: clamp(2.1rem, 1.4rem + 2.6vw, 3.9rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
+  .far .data { display: inline-block; }
+  .flights { font-size: clamp(1.25rem, 1rem + 1vw, 1.9rem); letter-spacing: 0; white-space: nowrap; }
+  .counts { color: var(--soft); }
+  .drag { position: absolute; inset: auto var(--edge) max(1.1rem, env(safe-area-inset-bottom)); max-width: none; font-size: 0.92em; text-align: center; text-shadow: 0 0 0.6rem var(--night), 0 0 0.2rem var(--night); pointer-events: none; }
   .next { min-height: 130svh; }
 
   fieldset { display: flex; flex-wrap: wrap; gap: 0.55rem; margin: 1.6rem 0 0; padding: 0; border: 0; max-width: 34rem; }
   legend { margin-bottom: 0.7rem; padding: 0; font-weight: 650; }
   label { position: relative; cursor: pointer; }
   label input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-  label span { display: block; padding: 0.55rem 1.1rem; border-radius: 99rem; background: rgb(255 255 255 / 0.15); font-weight: 600; transition: background-color 0.2s, color 0.2s, transform 0.5s var(--spring); }
+  label span { display: block; padding: 0.62rem 1.1rem; border-radius: 99rem; background: rgb(255 255 255 / 0.15); font-weight: 600; transition: background-color 0.2s, color 0.2s, transform 0.5s var(--spring); }
   label:hover span { background: rgb(255 255 255 / 0.26); }
   label:active span { transform: scale(0.95); }
   label input:checked + span { background: #fff; color: #10182c; }
   label input:focus-visible + span { outline: 3px solid var(--yellow); outline-offset: 3px; }
-  .result { max-width: 25em; min-height: 4.6em; color: #fff; }
+  .result { max-width: 25em; min-height: 4.6em; color: #fff; text-shadow: 0 0 0.6rem var(--night), 0 0 0.2rem var(--night); }
 
   .trust { display: grid; align-content: center; gap: 1.5rem; min-height: 110svh; padding: 20svh var(--edge); }
-  .trust ul { display: flex; flex-wrap: wrap; gap: 0.6rem 1.8rem; margin-top: 1.6rem; }
-  .trust a { font-weight: 650; }
-  .boarding { display: grid; justify-items: center; align-content: start; min-height: 110svh; padding: 20svh var(--edge) 0; text-align: center; }
+  .trust ul { display: flex; flex-wrap: wrap; gap: 0 1.8rem; margin-top: 1rem; }
+  .trust a { display: inline-block; padding-block: 0.7rem; font-weight: 650; }
+  .boarding { height: 190svh; }
+  .boarding .pin { display: grid; justify-items: center; align-content: start; padding: clamp(4.2rem, 60svh - 17.5rem, 22svh) var(--edge) 0; text-align: center; }
   .boarding p { max-width: 28em; }
   .boarding :global(.actions) { justify-content: center; }
 
-  @media (min-width: 56rem) {
-    .pitch { inset: 0 auto 0 var(--edge); display: grid; align-content: center; width: min(46vw, 44rem); padding: 3rem 0 0; }
-    .window { inset: 0 max(9vw, var(--edge)) 0 auto; width: min(27vw, 47svh); margin: auto 0; top: 1rem; }
+  @media (min-width: 56rem), (min-width: 40rem) and (orientation: landscape) {
+    .hero .pin { display: block; }
+    .pitch { position: absolute; inset: 0 auto 0 var(--edge); display: grid; align-content: center; width: min(46vw, 44rem); padding: 3rem 0 0; }
+    .pitch h1, .pitch h1:lang(en) { --column: min(46vw, 44rem); }
+    .window { position: absolute; inset: 1rem max(9vw, var(--edge)) 0 auto; width: min(27vw, 47svh); margin: auto 0; }
 
-    .group::before { background: linear-gradient(90deg, rgb(var(--shade) / 0.6), rgb(var(--shade) / 0.34) 38%, transparent 66%); }
+    .leg .words::before { content: none; }
+    .group::before { content: ''; mask-image: linear-gradient(transparent, #000 60svh, #000 calc(100% - 60svh), transparent); background: linear-gradient(90deg, rgb(var(--shade) / 0.6), rgb(var(--shade) / 0.34) 38%, transparent 66%); }
     .group.left::before { transform: scaleX(-1); }
     .wide .pin::before { background: radial-gradient(120% 95% at 0 100%, rgb(var(--shade) / 0.66), transparent 62%); }
     .group { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 4vw; padding-inline: var(--edge); }
@@ -286,13 +306,26 @@ const [moonBefore, moonAfter] = around(t.logbook.moon);
     .leg :global(.phone) { position: sticky; top: calc((100svh - var(--phone)) / 2); opacity: 0; visibility: hidden; transition: opacity 0.5s, visibility 0s 0.5s; }
     .leg :global(.slot.on .phone) { opacity: 1; visibility: visible; transition: opacity 0.5s, visibility 0s; }
 
-    .logbook .words, .next .words { display: grid; align-content: center; width: min(44vw, 40rem); height: 100svh; padding: 3rem 0 0; margin-left: var(--edge); }
+    .logbook .words, .next .words { display: grid; align-content: center; width: min(41vw, 37rem); min-height: 100svh; padding: 3rem 0 0; margin-left: var(--edge); }
+    .far { margin-top: 1.6rem; }
+    .counts { margin-top: 0.3rem; }
     .turn { left: 40%; }
+    .drag { inset: auto max(6vw, 2rem) 2rem auto; }
     .trust { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 5vw; align-items: start; }
     .trust p:first-child { margin-top: 0.3em; }
   }
 
-  :global(html.offline) .try { color: #fff; }
+  /* A phone held sideways. */
+  @media (max-height: 27rem) and (orientation: landscape) {
+    .pitch h1, .pitch h1:lang(en) { font-size: max(2.4rem, 14svh); }
+    h2 { font-size: 2.1rem; }
+    p { margin-top: 0.6em; font-size: 0.95rem; line-height: 1.4; }
+    .far { margin-top: 0.5rem; font-size: 1.9rem; }
+    .flights { font-size: 1.1rem; }
+    .counts { margin-top: 0; font-size: 0.95rem; line-height: 1.4; }
+    .boarding .pin { justify-items: start; align-content: center; width: 52%; padding-block: 2.75rem 0; text-align: left; }
+    .pitch :global(.actions) { gap: 0.4rem 1.2rem; margin-top: 0.9rem; font-size: 0.95rem; }
+  }
 
   @media (prefers-reduced-motion: reduce) {
     .leg :global(.phone), label span { transition: none; }

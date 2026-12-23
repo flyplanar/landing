@@ -10,7 +10,7 @@ export interface Blind {
   measure(): void;
   /** Lifts the blind by itself, once the view is ready. */
   lift(): void;
-  update(frame: Pick<Frame, 'y' | 'elapsed' | 'height' | 'still'>): void;
+  update(frame: Pick<Frame, 'y' | 'elapsed' | 'stage' | 'still'>): void;
   cabin(): CabinView | null;
   /** The view seen from the seat: its middle is the middle of the window. */
   compose(shot: Shot): Shot;
@@ -72,12 +72,13 @@ export function createBlind(hero: HTMLElement): Blind {
   return {
     measure() {
       const pin = glass.offsetParent as HTMLElement;
-      screen = { width: innerWidth, height: innerHeight };
       seat = { x: glass.offsetLeft + glass.offsetWidth / 2, y: glass.offsetTop + glass.offsetHeight / 2, half: glass.offsetWidth / 2 };
       travel = Math.max(1, hero.offsetHeight - pin.offsetHeight);
     },
     lift: () => move(UP),
-    update({ y, elapsed, still }) {
+    update({ y, elapsed, stage, still }) {
+      // The canvas, which on phones is taller than what the browser's bars leave to see.
+      screen = { width: stage.width, height: stage.height };
       through = clamp(y / (travel * 0.9));
       if (through > 0.12 && target > 0 && !held) move(UP);
       if (!held) {

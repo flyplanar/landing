@@ -12,9 +12,20 @@ export function startOffline(): void {
 
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
   addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js')
-      .then(() => navigator.serviceWorker.ready)
-      .then(() => { if (navigator.onLine) say(note?.dataset.saved); })
-      .catch(() => undefined);
+    keep().then(() => { if (navigator.onLine) say(note?.dataset.saved); }, () => undefined);
   });
+}
+
+async function keep(): Promise<void> {
+  const { serviceWorker } = navigator;
+  const taken = new Promise((resolve) => serviceWorker.addEventListener('controllerchange', resolve, { once: true }));
+  await serviceWorker.register('/sw.js');
+  await serviceWorker.ready;
+  if (!serviceWorker.controller) await taken;
+  // From here on the worker saves what goes through it: the screens that have not been seen yet, too.
+  await Promise.all([...document.images].map(async (picture) => {
+    picture.loading = 'eager';
+    await picture.decode();
+    await fetch(picture.currentSrc);
+  }));
 }

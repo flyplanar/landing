@@ -28,7 +28,7 @@ export const en: Copy = {
     offline: 'Airplane mode',
   },
   hero: {
-    title: 'Window seat, as usual',
+    title: 'Window seat, please',
     body: 'Planar follows your flight with your phone’s GPS. Where you are, how high, what’s below: you see it all, even in airplane mode.',
     blind: 'Lift or lower the blind',
     soon: 'Coming soon to iPhone and Android',
@@ -54,7 +54,7 @@ export const en: Copy = {
     page: 'This page works offline too. Switch to airplane mode and reload it.',
     saved: 'Page saved on your device.',
     proof: 'You are offline, and the page is still here.',
-    screen: 'Planar in flight near Chambéry: the aircraft on the map, 467 knots, 36,089 feet, 232 kilometres to go.',
+    screen: 'Planar in flight near Grenoble: the aircraft on the map, 467 knots, 36,089 feet, 206 kilometres to go.',
   },
   towns: {
     title: 'What’s that town down there?',
@@ -71,21 +71,26 @@ export const en: Copy = {
   lock: {
     title: 'Your arrival time, without unlocking',
     body: 'On iPhone, the time left shows on the Lock Screen and in the Dynamic Island. On Android, a quiet notification gives the distance and the arrival time.',
-    screen: 'An iPhone Lock Screen: 23 minutes to Nice, arrival at 10:05, 232 kilometres left.',
+    screen: 'An iPhone Lock Screen: 23 minutes to Nice, arrival at 10:05, 206 kilometres left.',
   },
   arrival: { title: 'Welcome to Nice', body: 'Your flight is already in your logbook.' },
   logbook: {
     title: 'All your flights on one globe',
     body: 'Every flight draws its route on it, even without a network. In the app, tap a route to open the flight again.',
-    flights: 'flights',
+    flights: 'in {part} flights',
     laps: '{part}% of the way around the Earth',
     moon: '{part}% of the way to the Moon',
     drag: 'Drag the globe to turn it.',
   },
+  own: {
+    title: 'Your logbook fills itself in',
+    body: 'As soon as you have followed a flight, it is there, with its track, its distance and your time in the air.',
+    imports: 'Already keeping a logbook? Planar imports from Flighty, AirTrail, myFlightradar24, OpenFlights and App in the Air, without duplicates.',
+    screen: 'Planar: the logbook, with a globe covered in routes, 33 flights, 113,130 kilometres and 154 hours in the air.',
+  },
   fun: {
     title: 'Your flights, in perspective',
     body: 'How many laps of the Earth, how far on the way to the Moon, how many Everests below your feet: Planar keeps count. There are even 15 badges to earn.',
-    imports: 'Already keeping a logbook? Planar imports from Flighty, AirTrail, myFlightradar24, OpenFlights and App in the Air.',
     screen: 'Planar: the logbook compares your flights with a lap of the Earth, the way to the Moon and Everest.',
   },
   next: {
@@ -96,7 +101,7 @@ export const en: Copy = {
     places: { HND: 'Tokyo', JFK: 'New York', KEF: 'Reykjavik', RUN: 'Réunion', GRU: 'São Paulo', CPT: 'Cape Town', DPS: 'Bali' },
   },
   friends: {
-    title: 'Your friends follow your flights, nobody else does',
+    title: 'Share your flights, keep the rest',
     body: 'Send a link to a friend: they see the date, the route and the times of your flights. Never your seat, your booking or your position. Everything is encrypted on your phone, and the relay that passes it on cannot read it.',
     screen: 'Planar: Léa’s flights, with New York to Nice planned for tomorrow.',
   },
@@ -111,6 +116,7 @@ export const en: Copy = {
   boarding: {
     title: 'Boarding soon',
     openTitle: 'Now boarding',
+    openBody: 'Planar works on iPhone (iOS 17 or later) and Android (10 or later), in English and French.',
     body: 'Planar is coming to iPhone (iOS 17 or later) and Android (10 or later), in English and French.',
     appStore: 'Download on the App Store',
     testFlight: 'Try it with TestFlight',

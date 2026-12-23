@@ -2,8 +2,12 @@
 import { LINKS, STORES } from '../config';
 import type { Copy } from '../i18n';
 
-interface Props { t: Copy }
-const { t } = Astro.props;
+interface Props {
+  t: Copy;
+  /** The text above already says when the app comes out. */
+  alone?: boolean;
+}
+const { t, alone = false } = Astro.props;
 const stores = [
   { url: STORES.appStore, label: t.boarding.appStore },
   { url: STORES.testFlight, label: t.boarding.testFlight },
@@ -19,7 +23,7 @@ const stores = [
         {t.hero.follow}
       </a>
     )}
-  {stores.length === 0 && <span class="soon">{t.hero.soon}</span>}
+  {stores.length === 0 && !alone && <span class="soon">{t.hero.soon}</span>}
 </div>
 
 <style>

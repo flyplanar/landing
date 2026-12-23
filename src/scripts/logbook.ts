@@ -41,6 +41,7 @@ export function createLogbook(language: string): Logbook {
   let focus = 0;
   let aim: LatLon = { lat: 0, lon: 0 };
   let clock = 0;
+  let calm = false;
 
   area?.addEventListener('pointerdown', (event) => {
     held = { x: event.clientX, y: event.clientY };
@@ -85,6 +86,7 @@ export function createLogbook(language: string): Logbook {
   return {
     update({ now, elapsed, still, shot }) {
       clock = now;
+      calm = still;
       const total = lengths.length - 1 + OVERLAP;
       flown = lengths.map((_, i) => clamp(((shot.flown / lengths.length) * total - i) / OVERLAP));
 
@@ -113,13 +115,13 @@ export function createLogbook(language: string): Logbook {
       if (outputs.moon) outputs.moon.textContent = whole.format((km / MOON_KM) * 100);
     },
     picture(shot) {
-      const { facing } = shot.globe;
+      const { facing, rise } = shot.globe;
       const lon = facing.lon + ((((aim.lon - facing.lon) % 360) + 540) % 360) - 180;
       const seen = {
-        lat: clamp(facing.lat + (aim.lat * 0.8 - facing.lat) * focus + tilt, -80, 80),
+        lat: clamp(facing.lat + (aim.lat * 0.8 - rise - facing.lat) * focus + tilt, -80, 80),
         lon: facing.lon + (lon - facing.lon) * focus + turn,
       };
-      const flight = trip && focus > 0.01 ? ease((clock - trip.since - 450) / 2600) : 0;
+      const flight = trip && focus > 0.01 ? (calm ? 1 : ease((clock - trip.since - 450) / 2600)) : 0;
       return {
         shot: { ...shot, globe: { ...shot.globe, facing: seen } },
         routes: trip ? [...routes, trip.route] : routes,

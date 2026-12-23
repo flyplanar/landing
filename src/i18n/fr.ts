@@ -54,7 +54,7 @@ export const fr: Copy = {
     page: 'Cette page aussi marche hors ligne. Passe en mode avion et recharge-la.',
     saved: 'Page enregistrée sur ton appareil.',
     proof: 'Tu es hors ligne, et la page est toujours là.',
-    screen: 'Écran de Planar en vol près de Chambéry : l’avion sur la carte, 467 nœuds, 36 089 pieds, encore 232 kilomètres.',
+    screen: 'Écran de Planar en vol près de Grenoble : l’avion sur la carte, 467 nœuds, 36 089 pieds, encore 206 kilomètres.',
   },
   towns: {
     title: 'C’est quoi, cette ville en bas ?',
@@ -71,21 +71,26 @@ export const fr: Copy = {
   lock: {
     title: 'L’heure d’arrivée, sans déverrouiller',
     body: 'Sur iPhone, le temps qui reste s’affiche sur l’écran verrouillé et dans la Dynamic Island. Sur Android, une notification discrète donne la distance et l’arrivée.',
-    screen: 'Écran verrouillé d’un iPhone : 23 minutes avant Nice, arrivée à 10:05, 232 kilomètres restants.',
+    screen: 'Écran verrouillé d’un iPhone : 23 minutes avant Nice, arrivée à 10:05, 206 kilomètres restants.',
   },
   arrival: { title: 'Bienvenue à Nice', body: 'Ton vol est déjà dans ton carnet.' },
   logbook: {
     title: 'Tous tes vols sur un globe',
     body: 'Chaque vol y dessine son trajet, même sans réseau. Dans l’app, touche un trajet pour rouvrir le vol.',
-    flights: 'vols',
+    flights: 'en {part} vols',
     laps: '{part} % du tour de la Terre',
     moon: '{part} % du chemin vers la Lune',
     drag: 'Fais glisser le globe pour le tourner.',
   },
+  own: {
+    title: 'Ton carnet se remplit tout seul',
+    body: 'Dès que tu as suivi un vol, il y est, avec son tracé, sa distance et ton temps en l’air.',
+    imports: 'Tu tiens déjà un carnet ? Planar importe ceux de Flighty, AirTrail, myFlightradar24, OpenFlights et App in the Air, sans doublon.',
+    screen: 'Écran de Planar : le carnet, avec un globe couvert de trajets, 33 vols, 113 130 kilomètres et 154 heures en l’air.',
+  },
   fun: {
     title: 'Tes vols, en perspective',
     body: 'Combien de tours de la Terre, quelle part du chemin vers la Lune, combien de fois l’Everest sous tes pieds : Planar tient les comptes. Il y a même 15 badges à décrocher.',
-    imports: 'Tu tiens déjà un carnet ? Planar importe ceux de Flighty, AirTrail, myFlightradar24, OpenFlights et App in the Air.',
     screen: 'Écran de Planar : le carnet compare tes vols au tour de la Terre, au chemin vers la Lune et à l’Everest.',
   },
   next: {
@@ -96,7 +101,7 @@ export const fr: Copy = {
     places: { HND: 'Tokyo', JFK: 'New York', KEF: 'Reykjavik', RUN: 'La Réunion', GRU: 'São Paulo', CPT: 'Le Cap', DPS: 'Bali' },
   },
   friends: {
-    title: 'Tes proches suivent tes vols, personne d’autre',
+    title: 'Partage tes vols, garde le reste',
     body: 'Envoie un lien à un ami : il voit la date, le trajet et les horaires de tes vols. Jamais ton siège, ta réservation ni ta position. Tout est chiffré sur ton téléphone, et le relais qui transmet ne peut rien lire.',
     screen: 'Écran de Planar : les vols de Léa, avec un New York–Nice prévu demain.',
   },
@@ -111,6 +116,7 @@ export const fr: Copy = {
   boarding: {
     title: 'On embarque bientôt',
     openTitle: 'Embarquement immédiat',
+    openBody: 'Planar marche sur iPhone (iOS 17 ou plus récent) et sur Android (10 ou plus récent), en français et en anglais.',
     body: 'Planar arrive sur iPhone (iOS 17 ou plus récent) et sur Android (10 ou plus récent), en français et en anglais.',
     appStore: 'Télécharger dans l’App Store',
     testFlight: 'Essayer avec TestFlight',

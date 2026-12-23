@@ -1,5 +1,5 @@
 /** Flies the page: one loop reads the scroll position, moves the camera and draws the picture. */
-import { createStage } from '../scene/stage.ts';
+import { createStage, type Stage } from '../scene/stage.ts';
 import { createBlind } from './blind.ts';
 import { startBoards } from './board.ts';
 import { calmly } from './calm.ts';
@@ -15,31 +15,46 @@ const root = document.documentElement;
 /** Kilometres per second of a real airliner, and how far the picture may drift by itself. */
 const CRUISE = 0.23;
 const LEASH = 9;
+/** After this long without a gesture, a phone draws every other frame: it saves its battery. */
+const RESTING = 5000;
 
-function start(): void {
-  root.classList.add('scripted');
-  startPhones();
-  startBoards();
-  startOffline();
+const all = (selector: string) => [...document.querySelectorAll<HTMLElement>(selector)];
 
-  const canvas = document.querySelector<HTMLCanvasElement>('[data-scene]');
-  const hero = document.querySelector<HTMLElement>('[data-hero]');
-  if (!canvas || !hero) return;
+root.classList.add('scripted');
+startPhones();
+startBoards();
+startOffline();
+const island = createIsland();
+const logbook = createLogbook(root.lang);
 
-  const modest = matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency || 8) <= 4;
-  let running = true;
-  const giveUp = () => {
-    running = false;
-    root.classList.replace('flying', 'grounded');
-  };
-  const stage = createStage(canvas, modest, giveUp);
-  if (!stage) return giveUp();
+const canvas = document.querySelector<HTMLCanvasElement>('[data-scene]');
+const hero = document.querySelector<HTMLElement>('[data-hero]');
+const modest = matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency || 8) <= 4;
+let flying = true;
 
-  const timeline = createTimeline([...document.querySelectorAll<HTMLElement>('[data-shots]')]);
+/** Without WebGL, stills of the same flight take the place of the picture. */
+function land(): void {
+  if (root.classList.contains('grounded')) return;
+  flying = false;
+  root.classList.remove('flying');
+  root.classList.add('grounded');
+  document.querySelector<HTMLLinkElement>('[data-stills]')!.media = 'all';
+  const follow = () => island?.update({ y: scrollY, now: performance.now() });
+  addEventListener('scroll', follow, { passive: true });
+  new ResizeObserver(() => {
+    island?.measure();
+    follow();
+  }).observe(document.body);
+}
+
+const stage = canvas && createStage(canvas, modest, land);
+if (stage && hero) fly(stage, hero);
+else land();
+
+function fly(stage: Stage, hero: HTMLElement): void {
+  const timeline = createTimeline(all('[data-shots]'));
   const blind = createBlind(hero);
-  const towns = [...document.querySelectorAll<HTMLElement>('[data-towns]')].map(createTowns);
-  const island = createIsland();
-  const logbook = createLogbook(root.lang);
+  const towns = all('[data-towns]').map(createTowns);
   const night = document.querySelector<HTMLElement>('[data-arrival]');
   let dusk = Infinity;
 
@@ -59,24 +74,31 @@ function start(): void {
   let drift = 0;
   let lean: [number, number] = [0, 0];
   let pointer: [number, number] = [0, 0];
+  let touched = last;
+  let odd = false;
+  const touch = () => { touched = performance.now(); };
+  addEventListener('scroll', touch, { passive: true });
+  addEventListener('pointerdown', touch, { passive: true });
   if (matchMedia('(hover: hover)').matches) {
     addEventListener('pointermove', ({ clientX, clientY }) => { pointer = [clientX / innerWidth - 0.5, clientY / innerHeight - 0.5]; }, { passive: true });
   }
 
   // A view that arrives late still gets its blind lifted.
-  const ready = Promise.race([stage.ready, new Promise((resolve) => setTimeout(resolve, 5000))]);
-  ready.then(() => {
+  Promise.race([stage.ready, new Promise((resolve) => setTimeout(resolve, 5000))]).then(() => {
     root.classList.add('ready');
     blind.lift();
-  }, giveUp);
+  }, land);
 
   const loop = (now: number) => {
-    if (!running) return;
+    if (!flying) return;
     requestAnimationFrame(loop);
+    odd = !odd;
+    const resting = modest && now - touched > RESTING;
+    if (resting && odd) return;
     const elapsed = now - last;
     last = now;
     const still = calmly();
-    if (!still && elapsed < 200) stage.pace(elapsed);
+    if (!still && !resting && elapsed < 200) stage.pace(elapsed);
 
     const step = Math.min(elapsed, 50);
     const target = scrollY;
@@ -88,7 +110,7 @@ function start(): void {
     drift *= Math.exp(-Math.abs(y - before) / 900);
     lean = [lean[0] + (pointer[0] - lean[0]) * (1 - Math.exp(-step / 400)), lean[1] + (pointer[1] - lean[1]) * (1 - Math.exp(-step / 400))];
 
-    blind.update({ y, elapsed: step, height: innerHeight, still });
+    blind.update({ y, elapsed: step, stage, still });
     const planned = timeline.at(y, still);
     const sway = still ? 0 : Math.sin(now / 2900) * 0.22 + Math.sin(now / 1700) * 0.1;
     const shot = blind.compose({
@@ -105,13 +127,11 @@ function start(): void {
     const frame: Frame = { y, now, elapsed: step, height: innerHeight, shot, stage, still };
     logbook.update(frame);
     const { shot: seen, routes, flown } = logbook.picture(shot);
-    stage.draw({ shot: seen, cabin: blind.cabin(), routes, flown }, now / 1000);
+    stage.draw({ shot: seen, cabin: blind.cabin(), routes, flown }, still ? 0 : now / 1000);
     for (const part of towns) part.update(frame);
     island?.update(frame);
-    if (y > dusk) stage.prepareGlobe().catch(giveUp);
+    if (y > dusk) stage.prepareGlobe();
   };
   root.classList.add('flying');
   requestAnimationFrame(loop);
 }
-
-start();
