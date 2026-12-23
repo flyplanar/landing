@@ -2,6 +2,8 @@
  * Safari on iPhone and iPad keeps the picture, which is fixed, out of the status bar, and fills it with the
  * colour of what is fixed just below. So there is a thin line there, which has the colour of the sky.
  * Above the page and below it, there is only the background: it takes the colour of the end that is near.
+ * Under its bar, at the bottom, Safari shows the page. It stops doing so when a pinned button is on the edge,
+ * and covers the place with one colour: it finds an empty line there first.
  */
 import type { Stage } from '../scene/stage.ts';
 import type { Colour } from '../scene/top.ts';
@@ -31,6 +33,9 @@ export function createStatusBar(stage: Stage): StatusBar | null {
   let veils: Veil[] = [];
   let fall = 1;
   let line: HTMLElement | null = null;
+  const edge = document.createElement('div');
+  edge.className = 'edge';
+  document.body.append(edge);
   const footer = document.querySelector('footer');
   /** From where the end of the page is near, and the colour it ends with. */
   let last = Infinity;
@@ -90,6 +95,7 @@ export function createStatusBar(stage: Stage): StatusBar | null {
     },
     clear() {
       line?.remove();
+      edge.remove();
       document.documentElement.style.removeProperty('background-color');
     },
   };
