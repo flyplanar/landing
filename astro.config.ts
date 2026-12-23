@@ -1,5 +1,7 @@
+import { createHash } from 'node:crypto';
 import { defineConfig, fontProviders } from 'astro/config';
 import serviceWorker from './integrations/service-worker.ts';
+import { LOST } from './src/scripts/lost.ts';
 
 export default defineConfig({
   site: 'https://flyplanar.app',
@@ -17,6 +19,7 @@ export default defineConfig({
   security: {
     csp: {
       directives: ["default-src 'self'", "media-src 'self' blob:", "object-src 'none'", "base-uri 'none'", "form-action 'none'"],
+      scriptDirective: { hashes: [`sha256-${createHash('sha256').update(LOST).digest('base64')}`] },
     },
   },
   fonts: [

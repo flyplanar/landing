@@ -11,6 +11,7 @@ import Header from './Header.astro';
 import Island from './Island.astro';
 import Marks from './Marks.astro';
 import Phone from './Phone.astro';
+import { LOST } from '../scripts/lost';
 import stills from '../styles/stills.css?url';
 
 interface Props { locale: Locale }
@@ -29,6 +30,7 @@ const released = Object.values(STORES).some(Boolean);
 ---
 <Base t={t}>
   <link slot="head" rel="stylesheet" href={stills} media="(scripting: none)" data-stills />
+  <script is:inline slot="head" set:html={LOST} />
   <a class="skip" href="#top">{t.skip}</a>
   <canvas class="scene" data-scene aria-hidden="true"></canvas>
   <Header t={t} />

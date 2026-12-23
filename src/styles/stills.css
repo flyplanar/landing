@@ -32,7 +32,8 @@
   .logbook .pin { justify-content: start; padding: 0; }
   @media (orientation: portrait) {
     .logbook { background: var(--night) var(--still) 86% 100% / auto 62svh no-repeat; }
-    .next { background: var(--night); }
+    .logbook .pin { padding-bottom: 55svh; }
+    .next { min-height: 0; padding-bottom: 12svh; background: var(--night); }
   }
 
   /* Each text has its own phone beside it. */
@@ -48,6 +49,4 @@
     .leg .slot { grid-row: 1 !important; padding-block: 12svh !important; }
   }
 }
-@media (scripting: none) {
-  :root body .next fieldset, :root body .next .result { display: none; }
-}
+:root:not(.scripted) body .next fieldset, :root:not(.scripted) body .next .result { display: none; }
