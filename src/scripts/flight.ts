@@ -15,8 +15,8 @@ const root = document.documentElement;
 /** Kilometres per second of a real airliner, and how far the picture may drift by itself. */
 const CRUISE = 0.23;
 const LEASH = 9;
-/** After this long without a gesture, a phone draws every other frame: it saves its battery. */
-const RESTING = 5000;
+/** After this long without a gesture, every other frame is skipped to save the battery. */
+const RESTING = { phone: 5000, computer: 20_000 };
 
 const all = (selector: string) => [...document.querySelectorAll<HTMLElement>(selector)];
 
@@ -77,10 +77,12 @@ function fly(stage: Stage, hero: HTMLElement): void {
   let touched = last;
   let odd = false;
   const touch = () => { touched = performance.now(); };
-  addEventListener('scroll', touch, { passive: true });
-  addEventListener('pointerdown', touch, { passive: true });
+  for (const gesture of ['scroll', 'pointerdown', 'keydown', 'input', 'resize']) addEventListener(gesture, touch, { passive: true });
   if (matchMedia('(hover: hover)').matches) {
-    addEventListener('pointermove', ({ clientX, clientY }) => { pointer = [clientX / innerWidth - 0.5, clientY / innerHeight - 0.5]; }, { passive: true });
+    addEventListener('pointermove', ({ clientX, clientY }) => {
+      pointer = [clientX / innerWidth - 0.5, clientY / innerHeight - 0.5];
+      touch();
+    }, { passive: true });
   }
 
   // A view that arrives late still gets its blind lifted.
@@ -93,11 +95,12 @@ function fly(stage: Stage, hero: HTMLElement): void {
     if (!flying) return;
     requestAnimationFrame(loop);
     odd = !odd;
-    const resting = modest && now - touched > RESTING;
-    if (resting && odd) return;
+    const still = calmly();
+    const resting = now - touched > (modest ? RESTING.phone : RESTING.computer);
+    // With less movement nothing changes by itself: a few frames a second show what arrives late.
+    if (resting && (still ? now - last < 250 : odd)) return;
     const elapsed = now - last;
     last = now;
-    const still = calmly();
     if (!still && !resting && elapsed < 200) stage.pace(elapsed);
 
     const step = Math.min(elapsed, 50);
