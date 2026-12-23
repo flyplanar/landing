@@ -17,8 +17,8 @@ export interface Stage {
   ready: Promise<void>;
   width: number;
   height: number;
-  /** Downloads what the globe needs, once. */
-  prepareGlobe(): Promise<void>;
+  /** Downloads what the globe needs, and tries again later if the network lets it down. */
+  prepareGlobe(): void;
   draw(picture: Picture, time: number): void;
   /** Where a place of the landscape is on the screen, in CSS pixels, or null when it is behind. */
   locate(along: number, heightKm: number, left: number): { x: number; y: number } | null;
@@ -37,7 +37,7 @@ export function createStage(canvas: HTMLCanvasElement, modest: boolean, onLost: 
   const landscape = createLandscape(gl, modest ? 'low' : 'high');
   const cabin: Cabin = createCabin(gl);
   let globe: Globe | null = null;
-  let globeReady: Promise<void> | null = null;
+  let asked = false;
 
   let scale = 1;
   let ratio = 1;
@@ -50,12 +50,10 @@ export function createStage(canvas: HTMLCanvasElement, modest: boolean, onLost: 
     width: 0,
     height: 0,
     prepareGlobe() {
-      globeReady ??= (async () => {
-        const next = createGlobe(gl);
-        await next.ready;
-        globe = next;
-      })();
-      return globeReady;
+      if (asked) return;
+      asked = true;
+      const next = createGlobe(gl);
+      next.ready.then(() => { globe = next; }, () => setTimeout(() => { asked = false; }, 5000));
     },
     draw({ shot, cabin: frame, routes, flown }, time) {
       fit();
@@ -98,7 +96,7 @@ export function createStage(canvas: HTMLCanvasElement, modest: boolean, onLost: 
   function fit() {
     const w = canvas.clientWidth || innerWidth;
     const h = canvas.clientHeight || innerHeight;
-    const budget = modest ? 1.1e6 : 2.3e6;
+    const budget = modest ? 1.5e6 : 2.3e6;
     ratio = Math.min(devicePixelRatio || 1, modest ? 1.7 : 2, Math.sqrt(budget / (w * h))) * scale;
     const [width, height] = [Math.max(1, Math.round(w * ratio)), Math.max(1, Math.round(h * ratio))];
     stage.width = w;

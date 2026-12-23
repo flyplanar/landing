@@ -50,7 +50,8 @@ export function createProgram(gl: WebGL2RenderingContext, vertex: string, fragme
         const uniform = uniforms().get(name);
         if (!uniform) continue;
         const { location, type } = uniform;
-        if (typeof value === 'number') gl.uniform1f(location, value);
+        if (type === gl.INT) gl.uniform1i(location, value as number);
+        else if (typeof value === 'number') gl.uniform1f(location, value);
         else if (type === gl.FLOAT_MAT4) gl.uniformMatrix4fv(location, false, value as Float32Array);
         else if (type === gl.FLOAT_MAT3) gl.uniformMatrix3fv(location, false, value as Float32Array);
         else if (type === gl.FLOAT_VEC2) gl.uniform2fv(location, value as Float32Array);

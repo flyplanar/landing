@@ -22,13 +22,13 @@ export function createTimeline(elements: readonly HTMLElement[]): Timeline {
   return {
     measure() {
       const height = innerHeight;
-      const upright = innerHeight > innerWidth;
+      const screen = { width: innerWidth, height };
       stops = elements.flatMap((element) => {
         const names = (element.dataset.shots ?? '').split(' ').filter(Boolean) as ShotName[];
         const top = element.getBoundingClientRect().top + scrollY;
         const tall = element.offsetHeight > height * 1.3 && names.length > 1;
         const [from, to] = tall ? [top, top + element.offsetHeight - height] : [top + element.offsetHeight / 2 - height / 2, top + element.offsetHeight / 2 - height / 2];
-        return names.map((name, i) => ({ at: names.length > 1 ? from + ((to - from) * i) / (names.length - 1) : (from + to) / 2, shot: shot(name, upright) }));
+        return names.map((name, i) => ({ at: names.length > 1 ? from + ((to - from) * i) / (names.length - 1) : (from + to) / 2, shot: shot(name, screen) }));
       });
       stops.sort((a, b) => a.at - b.at);
     },

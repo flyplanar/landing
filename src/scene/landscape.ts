@@ -30,8 +30,8 @@ import skyFragment from './shaders/sky.frag?raw';
 export const GAIN = 1.55;
 const EARTH_KM = 7433;
 const RAD = Math.PI / 180;
-/** The furthest the camera looks towards the nose, degrees. */
-const MAX_YAW = 24;
+/** The furthest the camera looks towards the nose, degrees: on a wide screen, and on one held upright. */
+const MAX_YAW = { wide: 24, upright: 32 };
 
 export interface Camera {
   /** Kilometres flown since Paris, on the great circle to Nice. */
@@ -71,6 +71,7 @@ export interface Landscape {
   /** Resolves when the relief can be drawn. */
   ready: Promise<void>;
   resize(width: number, height: number): void;
+  /** A scissor limits the drawing to a rectangle: x, y, width, height, in pixels from the bottom left. */
   draw(camera: Camera, look: Look, time: number, scissor?: readonly [number, number, number, number]): void;
   /** Turns the camera without drawing anything. */
   look(camera: Camera): void;
@@ -96,7 +97,8 @@ export function createLandscape(gl: WebGL2RenderingContext, detail: 'high' | 'lo
     { band: far, left: [111, 371], step: coarse },
   ];
 
-  const defines = `#version 300 es\n#define CLOUD_STEPS ${detail === 'high' ? 18 : 10}\n`;
+  const defines = '#version 300 es\n';
+  const steps = detail === 'high' ? 18 : 11;
   const sky = createProgram(gl, screenVertex, `${defines}${air}\n${skyFragment}`);
   const relief = createProgram(gl, reliefVertex.replace('#version 300 es', `#version 300 es\n#define SHADOW_STEPS ${detail === 'high' ? 9 : 6}`), `${defines}${air}\n${reliefFragment}`, ['a_cell']);
   const noise = drawNoise(gl);
@@ -128,7 +130,8 @@ export function createLandscape(gl: WebGL2RenderingContext, detail: 'high' | 'lo
   const build = () => {
     for (const mesh of meshes) gl.deleteVertexArray(mesh.vertices);
     const half = Math.atan(halfWidth * 1.06);
-    const spread = Math.tan(MAX_YAW * RAD + half) - Math.tan(MAX_YAW * RAD - half);
+    const yaw = (height > width ? MAX_YAW.upright : MAX_YAW.wide) * RAD;
+    const spread = Math.tan(yaw + half) - Math.tan(yaw - half);
     meshes = strips.map(({ left, step }) => grid(gl, Math.ceil((left[1] * spread) / step) + 6, Math.ceil((left[1] - left[0]) / step)));
   };
 
@@ -155,6 +158,15 @@ export function createLandscape(gl: WebGL2RenderingContext, detail: 'high' | 'lo
     eye = [camera.along, camera.altitude, 0];
   };
 
+  /** Where the left edge of the view meets the ground, as a slope: looking down opens it towards the bottom. */
+  const leftEdge = ({ yaw, pitch, roll }: Camera) => {
+    const [p, r] = [pitch * RAD, Math.abs(roll) * RAD];
+    const across = lens[0] * (1 + lens[2]) * Math.cos(r) + lens[1] * Math.sin(r);
+    const down = lens[1] * (1 + lens[3]) * Math.cos(r) + lens[0] * Math.sin(r);
+    const open = Math.atan2(across, Math.max(Math.min(Math.cos(p), Math.cos(p) + Math.sin(p) * down), 0.2));
+    return Math.tan(Math.max(yaw * RAD - open, -1.4)) - 0.02;
+  };
+
   /** Clip matrix for positions relative to the eye. */
   const clip = () => {
     const [n, f] = [3, 900];
@@ -174,8 +186,9 @@ export function createLandscape(gl: WebGL2RenderingContext, detail: 'high' | 'lo
     return m;
   };
 
-  const shared = (look: Look, time: number) => ({
-    u_eye: eye, u_time: time,
+  /** `share` is the part of the screen that is drawn: a small one leaves time for finer clouds. */
+  const shared = (look: Look, time: number, share: number) => ({
+    u_eye: eye, u_time: time, u_steps: Math.round(steps * Math.min(2, Math.max(1, 0.7 / share))),
     u_horizon: -Math.sin(Math.acos(EARTH_KM / (EARTH_KM + eye[1]))),
     u_sky: look.sky.flat(), u_sun: direction(look.sun), u_sun_colour: look.sunColour, u_sun_size: [look.glow, look.disc],
     u_light: look.light, u_shade: look.shade, u_haze: [look.haze, look.hazeTop, look.mist],
@@ -202,12 +215,13 @@ export function createLandscape(gl: WebGL2RenderingContext, detail: 'high' | 'lo
       gl.depthFunc(gl.LEQUAL);
       gl.disable(gl.BLEND);
       gl.clear(gl.DEPTH_BUFFER_BIT);
-      const uniforms = shared(look, time);
+      const uniforms = shared(look, time, scissor ? (scissor[2] * scissor[3]) / (width * height) : 1);
 
       if (close.textures && near.textures && far.textures) {
         relief.use();
         relief.set({ ...uniforms, u_clip: clip(), u_gain: GAIN, u_ground_look: [look.colour, look.brightness, look.snowLine, look.snow], u_strength: look.strength, u_lit_above: look.litAbove });
         relief.texture('u_noise', noise, 0);
+        const edge = leftEdge(camera);
         strips.forEach(({ band, left, step, until = band.along[1] }, index) => {
           const mesh = meshes[index]!;
           const maps = band.textures!;
@@ -218,7 +232,7 @@ export function createLandscape(gl: WebGL2RenderingContext, detail: 'high' | 'lo
           relief.set({
             u_until: until,
             u_band: [band.along[0], band.left[0], band.along[1] - band.along[0], band.left[1] - band.left[0]],
-            u_strip: [left[0], step, Math.tan(camera.yaw * RAD - Math.atan(halfWidth * (1 + camera.shift[0]))) - 0.02],
+            u_strip: [left[0], step, edge],
           });
           gl.bindVertexArray(mesh.vertices);
           gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_INT, 0);

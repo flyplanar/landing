@@ -18,6 +18,7 @@ uniform vec3 u_cloud_light;
 uniform vec3 u_cloud_shade;
 uniform vec3 u_night;          // lights on the ground, stars, how grey the ground is
 uniform sampler2D u_noise;
+uniform int u_steps;           // how finely the clouds are read along a ray
 
 const float EARTH = 7433.;     // radius with the usual refraction, km
 
@@ -117,7 +118,7 @@ vec4 clouds(vec3 ray, float limit, vec2 pixel) {
   to = min(to, limit);
   if (to <= from) return vec4(0.);
   to = min(to, from + 130.);
-  float stride = (to - from) / float(CLOUD_STEPS);
+  float stride = (to - from) / float(u_steps);
   float t = from + stride * grain(pixel);
   float thickness = u_deck.z - u_deck.y;
   vec2 towardsSun = normalize(u_sun.xz + 1e-4);
@@ -125,17 +126,19 @@ vec4 clouds(vec3 ray, float limit, vec2 pixel) {
   vec3 air = hazeColour(ray);
   vec3 colour = vec3(0.);
   float clear = 1.;
-  for (int i = 0; i < CLOUD_STEPS; i++) {
+  for (int i = 0; i < u_steps; i++) {
     vec2 at = u_eye.xz + ray.xz * t;
     float h = (u_eye.y + a * t + b * t * t - u_deck.y) / thickness;
     // Far away a stride crosses many billows: read a blurred copy instead of a flickering one.
     float blur = log2(1. + stride * .7 + t * .006);
     float broad = shape(at, blur);
+    // The ray sinks this much in one stride: the edge of a cloud is averaged over it, or few steps would show as dots.
+    float sink = abs(a + 2. * b * t) * stride / thickness * .5;
     float top = cover(broad + .13);
-    if (top > h) {
+    if (top > h - sink) {
       top = cover(broad + billows(at, h * thickness * 1.7, blur + 1.7) * .2);
     }
-    float density = smoothstep(0., u_deck.w * (1. + t * .012), top - h) * smoothstep(-.02, .1, h);
+    float density = smoothstep(-sink, u_deck.w * (1. + t * .012) + sink, top - h) * smoothstep(-.02 - sink, .1 + sink, h);
     if (density > .004) {
       // Lit where the clouds get lower towards the sun; dark in the creases.
       float beside = cover(shape(at + towardsSun * 1.1, blur + .3) + .1);
