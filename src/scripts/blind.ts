@@ -23,6 +23,7 @@ export function createBlind(hero: HTMLElement): Blind {
   const pitch = hero.querySelector<HTMLElement>('[data-pitch]')!;
   let seat = { x: 0, y: 0, half: 1 };
   let travel = 1;
+  let pinned = true;
   let screen = { width: 1, height: 1 };
   let through = 0;
   let blind = DOWN;
@@ -76,7 +77,10 @@ export function createBlind(hero: HTMLElement): Blind {
       const pin = glass.offsetParent as HTMLElement;
       const above = parseFloat(getComputedStyle(pin).top) || 0;
       seat = { x: glass.offsetLeft + glass.offsetWidth / 2, y: above + glass.offsetTop + glass.offsetHeight / 2, half: Math.max(1, glass.offsetWidth / 2) };
-      travel = Math.max(1, hero.offsetHeight - pin.offsetHeight);
+      const run = hero.offsetHeight - pin.offsetHeight;
+      pinned = run > 1;
+      // Without a pin (Home.astro), the window opens while the words go up.
+      travel = pinned ? run : pin.offsetHeight / 2;
     },
     lift: () => move(UP),
     update({ y, elapsed, stage, still }) {
@@ -98,8 +102,8 @@ export function createBlind(hero: HTMLElement): Blind {
       const lip = seat.half * (2.74 * blind + 0.1);
       handle.style.transform = `translate(-50%, ${(lip - handle.offsetHeight / 2).toFixed(1)}px)`;
       handle.toggleAttribute('inert', through > 0.3);
-      // By then the words have faded, unless nothing is pinned (Home.astro).
-      pitch.classList.toggle('past', through > 0.29 && travel > 1);
+      // By then the words have faded, unless nothing is pinned.
+      pitch.classList.toggle('past', pinned && through > 0.29);
     },
     cabin: () => (through >= 1 ? null : { ...place(), blind: clamp(blind), through }),
     compose(shot) {

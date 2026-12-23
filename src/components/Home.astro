@@ -384,7 +384,7 @@ const released = Object.values(STORES).some(Boolean);
     .drag { display: none; }
     .hero, .logbook, .boarding { height: auto; }
     .hero .pin, .logbook .pin, .boarding .pin { position: relative; top: 0; height: auto; min-height: 100svh; overflow: visible; }
-    .pitch { opacity: 1; transform: none; background: linear-gradient(transparent, rgb(20 27 46 / 0.88) 2.4rem); }
+    .pitch { opacity: 1; transform: none; padding-bottom: 4rem; background: linear-gradient(transparent, rgb(20 27 46 / 0.88) 2.4rem calc(100% - 3.6rem), transparent); }
     :global(.flying) #carnet { scroll-margin-top: 0; }
   }
 
