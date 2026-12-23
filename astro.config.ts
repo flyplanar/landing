@@ -18,8 +18,12 @@ export default defineConfig({
   // Written in each page with the fingerprints of its scripts and styles. Not active in development.
   security: {
     csp: {
-      directives: ["default-src 'self'", "media-src 'self' blob:", "object-src 'none'", "base-uri 'none'", "form-action 'none'"],
-      scriptDirective: { hashes: [`sha256-${createHash('sha256').update(LOST).digest('base64')}`] },
+      directives: ["default-src 'self'", "connect-src 'self' https://cloudflareinsights.com", "media-src 'self' blob:", "object-src 'none'", "base-uri 'none'", "form-action 'none'"],
+      scriptDirective: {
+        // Cloudflare adds a script of its own.
+        resources: ["'self'", 'https://static.cloudflareinsights.com'],
+        hashes: [`sha256-${createHash('sha256').update(LOST).digest('base64')}`],
+      },
     },
   },
   fonts: [

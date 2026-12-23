@@ -31,9 +31,8 @@ Create the project from this repository, not with a direct upload: a direct uplo
 
 There is nothing else to set. `.node-version` picks Node, `public/_headers` the security and cache headers, `public/_redirects` the short links (`/github`, `/privacy`, `/support`).
 
-Then add `flyplanar.app` in **Custom domains**. Cloudflare can also add its own scripts to the pages of a domain. The site does not need them, so check that they are off:
+Then add `flyplanar.app` in **Custom domains**. Cloudflare can also add its own scripts to the pages of a domain. Check that these two are off:
 
-- **Web Analytics**, on by default on free plans
 - **Rocket Loader**
 - **Bot Fight Mode**, whose script the security policy of the site refuses
 
@@ -56,8 +55,6 @@ The scene is WebGL 2, without a library.
 - **On paper**, the page takes five sheets, with dark words and every screen beside its text.
 - **With reduced motion**, clips do not play on their own and the camera no longer drifts.
 - **Offline**, the page opens in airplane mode after a first visit, like the app. `integrations/service-worker.ts` lists what it keeps.
-
-There is no cookie and no request to another site.
 
 ## Make the pictures again
 
