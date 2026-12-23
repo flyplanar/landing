@@ -116,6 +116,8 @@ function fly(stage: Stage, hero: HTMLElement): void {
   // The height of a phone does not count: the bars of the browser come and go.
   const size = () => root.clientWidth + (handheld ? 0 : root.clientHeight / 1e5);
   let screen = size();
+  // Until then, the page may be on its way to the part that its address names.
+  const opened = last + 2000;
   let progress = 0;
   let settled = 0;
   const touch = () => { touched = performance.now(); };
@@ -158,7 +160,7 @@ function fly(stage: Stage, hero: HTMLElement): void {
 
     if (size() !== screen) {
       screen = size();
-      settled = now + (handheld ? SETTLING.phone : SETTLING.computer);
+      if (now > opened) settled = now + (handheld ? SETTLING.phone : SETTLING.computer);
       measure();
     }
     if (now < settled) {
