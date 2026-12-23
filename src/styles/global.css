@@ -51,7 +51,6 @@ p { margin: 1.15em 0 0; max-width: 31em; color: var(--soft); text-wrap: pretty; 
 img, video, canvas, svg { display: block; }
 ul, ol { margin: 0; padding: 0; list-style: none; }
 a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 0.07em; }
-a:hover { color: var(--yellow); }
 button, input { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; border-radius: 0.4rem; }
@@ -84,10 +83,14 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
   text-decoration: none;
   transition: transform 0.5s var(--spring), background-color 0.2s;
 }
-.action:hover { background: var(--yellow); color: #10182c; }
 .action:active { transform: scale(0.96); transition-duration: 0.1s; }
 .action:focus-visible { border-radius: 99rem; }
 .action svg { width: 1.25em; height: 1.25em; flex: none; }
 @media (max-width: 22.5rem) {
   .action { gap: 0.5em; padding-inline: 1em; font-size: 0.95rem; }
+}
+/* A finger leaves its mark on what it has touched: only a mouse gets these. */
+@media (hover: hover) {
+  a:hover { color: var(--yellow); }
+  .action:hover { background: var(--yellow); color: #10182c; }
 }
