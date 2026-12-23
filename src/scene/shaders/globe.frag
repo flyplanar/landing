@@ -99,7 +99,7 @@ void main() {
   // The sun itself, when it comes out from behind the Earth.
   float apart = length(ray - u_sun);
   float hidden = smoothstep(.995, 1.012, closest) + step(along, 0.);
-  float sun = exp(-apart * 5.) * .55 + exp(-apart * 17.) * .75 + smoothstep(.034, .022, apart) * 1.6;
-  c = screen(c, vec3(1., .86, .66) * sun * clamp(hidden, 0., 1.) * step(0., u_sun.z));
+  vec3 sun = vec3(1., .38, .27) * exp(-apart * 4.2) * .6 + vec3(1., .7, .36) * exp(-apart * 14.) * .85 + vec3(1., .95, .86) * smoothstep(.034, .022, apart) * 1.6;
+  c = screen(c, sun * clamp(hidden, 0., 1.) * step(0., u_sun.z));
   o_colour = vec4(c + (grain(gl_FragCoord.xy) - .5) / 160., u_fade);
 }

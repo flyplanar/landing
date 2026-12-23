@@ -242,7 +242,7 @@ const released = Object.values(STORES).some(Boolean);
   .leg .words::before { inset: 11svh 0 -7rem; background: rgb(var(--shade) / var(--veil, 0.56)); mask-image: linear-gradient(transparent, #000 13svh, #000 calc(100% - 9rem), transparent); }
 
   /* Clouds in the sun are nearly as white as the words. */
-  .day { --soft: rgb(255 255 255 / 0.95); --veil: 0.64; }
+  .day { --soft: rgb(255 255 255 / 0.95); --shade: 6 34 92; --veil: 0.68; }
   .day .words { text-shadow: 0 0 1.4rem rgb(var(--shade) / 0.55); }
 
   /* Texts, each with its phone. */
@@ -258,7 +258,7 @@ const released = Object.values(STORES).some(Boolean);
   .wide { height: 430svh; }
   .caption, .aside { position: absolute; inset: auto var(--edge) clamp(2rem, 8svh, 5rem); }
   .caption { max-width: 38rem; }
-  .landing .caption { opacity: clamp(0, (0.68 - var(--passed, 0)) * 12, 1); }
+  .landing .caption { opacity: clamp(0, min((var(--passed, 0.4) - 0.14) * 14, (0.74 - var(--passed, 0.4)) * 12), 1); }
   /* The question, the answer, then the view and nothing else: the names come back over the plain. */
   #survol :global(.marks) { opacity: clamp(0, max((0.4 - var(--passed, 0)) * 16, (var(--passed, 0) - 0.72) * 16), 1); }
   #survol .caption { opacity: clamp(0, (0.34 - var(--passed, 0)) * 16, 1); }
@@ -303,8 +303,8 @@ const released = Object.values(STORES).some(Boolean);
     .window { position: absolute; inset: 1rem max(9vw, var(--edge)) 0 auto; width: min(27vw, 47svh); margin: auto 0; }
 
     .leg .words::before { content: none; }
-    .group::before { content: ''; mask-image: linear-gradient(transparent, #000 60svh, #000 calc(100% - 60svh), transparent); background: linear-gradient(90deg, rgb(var(--shade) / 0.6), rgb(var(--shade) / 0.34) 38%, transparent 66%); }
-    .group.day::before { background: linear-gradient(90deg, rgb(var(--shade) / 0.7), rgb(var(--shade) / 0.56) 38%, transparent 74%); }
+    .group::before { content: ''; mask-image: linear-gradient(transparent, #000 60svh, #000 calc(100% - 34svh), transparent); background: linear-gradient(90deg, rgb(var(--shade) / 0.6), rgb(var(--shade) / 0.34) 38%, transparent 66%); }
+    .group.day::before { background: linear-gradient(90deg, rgb(var(--shade) / 0.74), rgb(var(--shade) / 0.62) 38%, transparent 74%); }
     .group.left::before { transform: scaleX(-1); }
     .group { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 4vw; padding-inline: var(--edge); }
     .two { grid-template-rows: repeat(2, auto); }
@@ -322,6 +322,9 @@ const released = Object.values(STORES).some(Boolean);
     .logbook .words { min-height: 100%; }
     .far { margin-top: 1.6rem; }
     .counts { margin-top: 0.3rem; }
+    /* In the calm of the sky: the summits it talks about stay whole. */
+    #survol .aside { inset: clamp(4.6rem, 11svh, 6.4rem) var(--edge) auto; max-width: 24em; margin: 0; text-shadow: 0 0 2.4rem rgb(14 42 104 / 0.85), 0 0 0.6rem rgb(14 42 104 / 0.5); }
+
     .turn { left: 40%; }
     .drag { inset: auto max(6vw, 2rem) 2rem auto; }
     .trust { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 5vw; align-items: start; }

@@ -23,11 +23,14 @@ export function createTimeline(elements: readonly HTMLElement[]): Timeline {
     measure() {
       const height = innerHeight;
       const screen = { width: innerWidth, height };
+      const end = document.documentElement.scrollHeight - height;
       stops = elements.flatMap((element) => {
         const names = (element.dataset.shots ?? '').split(' ').filter(Boolean) as ShotName[];
         const top = element.getBoundingClientRect().top + scrollY;
         const tall = element.offsetHeight > height * 1.3 && names.length > 1;
-        const [from, to] = tall ? [top, top + element.offsetHeight - height] : [top + element.offsetHeight / 2 - height / 2, top + element.offsetHeight / 2 - height / 2];
+        // The last one never gets to the middle: its shot is for the end of the page.
+        const middle = Math.min(top + element.offsetHeight / 2 - height / 2, end);
+        const [from, to] = tall ? [top, top + element.offsetHeight - height] : [middle, middle];
         return names.map((name, i) => ({ at: names.length > 1 ? from + ((to - from) * i) / (names.length - 1) : (from + to) / 2, shot: shot(name, screen) }));
       });
       stops.sort((a, b) => a.at - b.at);

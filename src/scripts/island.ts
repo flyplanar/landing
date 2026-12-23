@@ -21,6 +21,7 @@ export function createIsland(): { measure(): void; update(frame: Pick<Frame, 'y'
     button.setAttribute('aria-expanded', String(open));
     button.setAttribute('aria-label', (open ? button.dataset.close : button.dataset.open) ?? '');
     menu.toggleAttribute('inert', !open);
+    if (!open) island.scrollTop = 0;
   };
   toggle(false);
   button.addEventListener('click', () => toggle(button.getAttribute('aria-expanded') !== 'true'));
@@ -51,7 +52,8 @@ export function createIsland(): { measure(): void; update(frame: Pick<Frame, 'y'
   return {
     measure() {
       const { top, height } = box(arrival);
-      end = Math.max(1, top + height * 0.4);
+      // The aircraft lands when the page says so: see the caption of .landing in Home.astro.
+      end = Math.max(1, top + (height - innerHeight) * 0.16);
     },
     update({ y, now }) {
       const flown = clamp(y / end);
