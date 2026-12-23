@@ -49,7 +49,7 @@ const released = Object.values(STORES).some(Boolean);
       </div>
     </section>
 
-    <div class="group right three" data-group>
+    <div class="group right three day" data-group>
       <section class="leg" aria-labelledby="preparer-title">
         <div class="words" id="preparer" data-leg data-shots="prepare">
           <h2 id="preparer-title">{t.prepare.title}</h2>
@@ -231,9 +231,13 @@ const released = Object.values(STORES).some(Boolean);
   .group::before, .leg .words::before, .wide .pin::before { content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none; }
   .group::before { content: none; }
   .leg .words { position: relative; isolation: isolate; }
-  .leg .words::before { inset: 11svh 0 -7rem; background: rgb(var(--shade) / 0.56); mask-image: linear-gradient(transparent, #000 13svh, #000 calc(100% - 9rem), transparent); }
+  .leg .words::before { inset: 11svh 0 -7rem; background: rgb(var(--shade) / var(--veil, 0.56)); mask-image: linear-gradient(transparent, #000 13svh, #000 calc(100% - 9rem), transparent); }
   .wide .pin::before { background: linear-gradient(transparent 34%, rgb(var(--shade) / 0.66)); opacity: clamp(0, (0.82 - var(--passed, 0)) * 8, 1); }
   .logbook .pin::before { content: none; }
+
+  /* Clouds in the sun are nearly as white as the words. */
+  .day { --soft: rgb(255 255 255 / 0.95); --veil: 0.64; }
+  .day .words { text-shadow: 0 0 1.4rem rgb(var(--shade) / 0.55); }
 
   /* Texts, each with its phone. */
   .leg { display: block; }
@@ -292,6 +296,7 @@ const released = Object.values(STORES).some(Boolean);
 
     .leg .words::before { content: none; }
     .group::before { content: ''; mask-image: linear-gradient(transparent, #000 60svh, #000 calc(100% - 60svh), transparent); background: linear-gradient(90deg, rgb(var(--shade) / 0.6), rgb(var(--shade) / 0.34) 38%, transparent 66%); }
+    .group.day::before { background: linear-gradient(90deg, rgb(var(--shade) / 0.7), rgb(var(--shade) / 0.56) 38%, transparent 74%); }
     .group.left::before { transform: scaleX(-1); }
     .wide .pin::before { background: radial-gradient(120% 95% at 0 100%, rgb(var(--shade) / 0.66), transparent 62%); }
     .group { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 4vw; padding-inline: var(--edge); }
