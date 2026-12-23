@@ -361,7 +361,8 @@ const released = Object.values(STORES).some(Boolean);
     .far { margin-top: 0.5rem; font-size: 1.9rem; }
     .flights { font-size: 1.1rem; }
     .counts { margin-top: 0; font-size: 0.95rem; line-height: 1.4; }
-    .boarding .pin { justify-items: start; align-content: center; width: 52%; padding-block: 2.75rem 0; text-align: left; }
+    .boarding .pin { justify-items: start; align-content: center; width: 52%; padding: 2.75rem 0 0 var(--edge); text-align: left; }
+    .boarding :global(.actions) { font-size: 0.95rem; }
   }
   @media (max-height: 27rem) and (min-width: 40rem) and (orientation: landscape) {
     .pitch { width: 50vw; padding-top: 3.2rem; }
