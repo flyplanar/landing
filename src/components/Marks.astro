@@ -6,8 +6,8 @@ interface Props { t: Copy; towns: readonly Town[] }
 const { t, towns } = Astro.props;
 ---
 <ul class="marks" aria-label={t.towns.list}>
-  {towns.map(({ name, along, left, heightKm }) => (
-    <li data-town={`${along},${left},${heightKm}`}>
+  {towns.map(({ name, along, left, heightKm, from = 0 }) => (
+    <li data-town={`${along},${left},${heightKm},${from}`}>
       <span class="name"><b>{name[t.locale]}</b>{' '}<span class="data">{fill(t.towns.away, { km: String(left) })}</span></span>
     </li>
   ))}
