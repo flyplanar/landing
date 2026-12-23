@@ -1,7 +1,7 @@
 /**
  * Prepares the captures of the app for the page.
  *
- *   node tools/screens.ts <folder with fr/ and en/ captures>
+ *   node tools/screens.ts <folder with fr/ and en/ captures> [name…]   all of them, or only some
  *
  * Stills become WebP at their full size (Astro makes the smaller ones). Clips become small H.264
  * files whose end melts into their beginning, so that they loop without a jump. Needs ffmpeg.
@@ -13,8 +13,9 @@ import { promisify } from 'node:util';
 import sharp from 'sharp';
 
 const run = promisify(execFile);
-const source = process.argv[2];
-if (!source) throw new Error('Usage: node tools/screens.ts <folder>');
+const [source, ...names] = process.argv.slice(2);
+if (!source) throw new Error('Usage: node tools/screens.ts <folder> [name…]');
+const wanted = (name: string) => names.length === 0 || names.includes(name);
 
 const STILLS = ['flight-ready', 'flight', 'inflight-map-light', 'inflight-pfd', 'lock-screen', 'logbook', 'logbook-fun', 'friend'];
 /** Name, seconds kept, seconds of cross-fade between the end and the start. */
@@ -46,6 +47,6 @@ async function clip(locale: string, [name, length, fade]: (typeof CLIPS)[number]
 const locales = ['fr', 'en'];
 for (const locale of locales) for (const kind of ['screens', 'clips']) await mkdir(join('src/assets', kind, locale), { recursive: true });
 await Promise.all([
-  ...locales.flatMap((locale) => STILLS.map((name) => still(locale, name))),
-  ...locales.flatMap((locale) => CLIPS.map((item) => clip(locale, item))),
+  ...locales.flatMap((locale) => STILLS.filter(wanted).map((name) => still(locale, name))),
+  ...locales.flatMap((locale) => CLIPS.filter(([name]) => wanted(name)).map((item) => clip(locale, item))),
 ]);
