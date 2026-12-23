@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.astro/
+.cache/
+.wrangler/
+.DS_Store
+*.log
+.env*
+# Local agent files
+AGENTS.md
+CLAUDE.md
+.claude/
