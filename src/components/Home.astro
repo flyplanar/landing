@@ -37,7 +37,7 @@ const released = Object.values(STORES).some(Boolean);
   <main id="top">
     <section class="hero" data-hero data-shots="hero through">
       <div class="pin">
-        <div class="pitch">
+        <div class="pitch" data-pitch>
           <h1>{t.hero.title}</h1>
           <p>{t.hero.body}</p>
           <Actions t={t} />
@@ -239,6 +239,8 @@ const released = Object.values(STORES).some(Boolean);
   .group::before, .leg .words::before, .next .words::before { content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none; }
   .group::before { content: none; }
   .leg .words, .next .words { position: relative; isolation: isolate; }
+  /* Its button is no longer in sight: a tap on the landscape is not for it. */
+  .pitch:global(.past) { pointer-events: none; }
   .leg .words::before, .next .words::before { inset: 11svh 0 -7rem; background: rgb(var(--shade) / var(--veil, 0.56)); mask-image: linear-gradient(transparent, rgb(0 0 0 / 0.16) 4svh, rgb(0 0 0 / 0.5) 8svh, rgb(0 0 0 / 0.84) 12svh, #000 16svh, #000 calc(100% - 9rem), rgb(0 0 0 / 0.5) calc(100% - 4.5rem), transparent); }
   .next .words::before { top: 0; }
 

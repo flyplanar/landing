@@ -20,6 +20,7 @@ export interface Blind {
 export function createBlind(hero: HTMLElement): Blind {
   const glass = hero.querySelector<HTMLElement>('[data-window]')!;
   const handle = hero.querySelector<HTMLButtonElement>('[data-blind]')!;
+  const pitch = hero.querySelector<HTMLElement>('[data-pitch]')!;
   let seat = { x: 0, y: 0, half: 1 };
   let travel = 1;
   let screen = { width: 1, height: 1 };
@@ -97,6 +98,8 @@ export function createBlind(hero: HTMLElement): Blind {
       const lip = seat.half * (2.74 * blind + 0.1);
       handle.style.transform = `translate(-50%, ${(lip - handle.offsetHeight / 2).toFixed(1)}px)`;
       handle.toggleAttribute('inert', through > 0.3);
+      // By then the words have faded, unless nothing is pinned (Home.astro).
+      pitch.classList.toggle('past', through > 0.29 && travel > 1);
     },
     cabin: () => (through >= 1 ? null : { ...place(), blind: clamp(blind), through }),
     compose(shot) {
@@ -105,6 +108,9 @@ export function createBlind(hero: HTMLElement): Blind {
       const [a, b] = shot.camera.shift;
       return { ...shot, camera: { ...shot.camera, shift: [a + (x / screen.width) * 2 - 1, b + 1 - (y / screen.height) * 2] } };
     },
-    clear: () => hero.style.removeProperty('--through'),
+    clear() {
+      hero.style.removeProperty('--through');
+      pitch.classList.remove('past');
+    },
   };
 }
