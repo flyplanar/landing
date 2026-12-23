@@ -124,8 +124,10 @@ const released = Object.values(STORES).some(Boolean);
         <div class="words">
           <h2 id="carnet-title">{t.logbook.title}</h2>
           <p>{t.logbook.body}</p>
-          <p class="far"><span class="data"><span data-km>{whole.format(total)}</span> km</span>{' '}<span class="flights" data-flights data-one={t.logbook.flight} data-other={t.logbook.flights}>{fill(t.logbook.flights, { part: String(LOGBOOK.length) })}</span></p>
-          <ul class="counts">
+          {/* The figures climb as the page scrolls: a screen reader gets the totals, whatever the place. */}
+          <p class="unseen">{whole.format(total)} km {fill(t.logbook.flights, { part: String(LOGBOOK.length) })}. {fill(t.logbook.laps, { part: whole.format((total / EARTH_LAP_KM) * 100) })}. {fill(t.logbook.moon, { part: whole.format((total / MOON_KM) * 100) })}.</p>
+          <p class="far" aria-hidden="true"><span class="data"><span data-km>{whole.format(total)}</span> km</span>{' '}<span class="flights" data-flights data-one={t.logbook.flight} data-other={t.logbook.flights}>{fill(t.logbook.flights, { part: String(LOGBOOK.length) })}</span></p>
+          <ul class="counts" aria-hidden="true">
             <li>{lapsBefore}<span data-laps>{whole.format((total / EARTH_LAP_KM) * 100)}</span>{lapsAfter}</li>
             <li>{moonBefore}<span data-moon>{whole.format((total / MOON_KM) * 100)}</span>{moonAfter}</li>
           </ul>
@@ -301,7 +303,11 @@ const released = Object.values(STORES).some(Boolean);
   label:active span { transform: scale(0.95); }
   label input:checked + span { background: #fff; color: #10182c; }
   label input:focus-visible + span { outline: 3px solid var(--yellow); outline-offset: 3px; }
-  .result { max-width: 25em; min-height: 4.6em; color: #fff; text-shadow: 0 0 0.6rem var(--night), 0 0 0.2rem var(--night); }
+  @media (forced-colors: active) {
+    label span { border: 1px solid ButtonText; }
+    label input:checked + span { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  }
+  .result { max-width: 25em; min-height: 4.6em; color: #fff; }
 
   .trust { display: grid; align-content: center; gap: 1.5rem; min-height: 110svh; padding: 20svh var(--edge); }
   .trust ul { display: flex; flex-wrap: wrap; gap: 0 1.8rem; margin-top: 1rem; }

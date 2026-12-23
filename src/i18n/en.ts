@@ -30,7 +30,7 @@ export const en: Copy = {
   hero: {
     title: 'Window seat, please',
     body: 'Planar follows your flight with your phone’s GPS. Where you are, how high, what’s below: you see it all, even in airplane mode.',
-    blind: 'Lift or lower the blind',
+    blind: 'Lower the blind',
     soon: 'Coming soon to iPhone and Android',
     follow: 'Follow the project on GitHub',
   },

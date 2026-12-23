@@ -25,8 +25,8 @@ const { footer, locale } = Astro.props.t;
   /* The sun stays in sight above the last words. */
   footer { --sky: max(9rem, 26svh); position: relative; padding: var(--sky) var(--edge) calc(2.5rem + env(safe-area-inset-bottom)); background: linear-gradient(transparent 3rem, rgb(4 8 20 / 0.86) calc(var(--sky) - 1rem)); font-size: 0.95rem; }
   .links { display: flex; flex-wrap: wrap; gap: 0 1.8rem; font-weight: 600; }
-  .links a, summary { display: inline-block; padding-block: 0.7rem; }
+  .links a { display: inline-block; padding-block: 0.7rem; }
   p, details { max-width: 62em; margin-top: 1rem; color: rgb(255 255 255 / 0.72); }
-  summary { cursor: pointer; }
+  summary { width: fit-content; padding-block: 0.7rem; cursor: pointer; }
   details li { margin-top: 0.45rem; }
 </style>

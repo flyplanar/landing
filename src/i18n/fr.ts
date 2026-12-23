@@ -30,7 +30,7 @@ export const fr: Copy = {
   hero: {
     title: 'Place côté hublot',
     body: 'Planar suit ton vol avec le GPS de ton téléphone. Où tu es, à quelle altitude, ce que tu survoles : tu vois tout, même en mode avion.',
-    blind: 'Lever ou baisser le store',
+    blind: 'Baisser le store',
     soon: 'Bientôt sur iPhone et Android',
     follow: 'Suivre le projet sur GitHub',
   },
