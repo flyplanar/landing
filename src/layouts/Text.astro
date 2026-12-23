@@ -1,0 +1,94 @@
+---
+/** A page to read, written in Markdown: src/pages/privacy.md, for example. */
+import { Picture } from 'astro:assets';
+import type { MarkdownLayoutProps } from 'astro';
+import closed from '../assets/stills/closed.avif';
+import open from '../assets/stills/window.avif';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { copy, fill, french, type Locale, type Page } from '../i18n';
+import print from '../styles/print.css?url';
+import Base from './Base.astro';
+
+type Props = MarkdownLayoutProps<{ locale: Locale; page: Page; title: string; description: string; updated?: string }>;
+const { frontmatter: { locale, page, title, description, updated }, headings } = Astro.props;
+const t = copy[locale];
+const spaced = (words: string) => (locale === 'fr' ? french(words) : words);
+const parts = headings.filter(({ depth }) => depth === 2);
+const long = parts.length > 5;
+const date = updated && new Intl.DateTimeFormat(locale === 'fr' ? 'fr' : 'en-GB', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(updated));
+const words = spaced(await Astro.slots.render('default'));
+---
+<Base t={t} page={page} title={`${title} – Planar`} description={spaced(description)}>
+  <link slot="head" rel="stylesheet" href={print} media="print" />
+  <Header t={t} page={page} />
+  <main class:list={{ long }}>
+    <div class="top">
+      <Picture src={page === 'privacy' ? closed : open} alt="" formats={['avif']} fallbackFormat="webp" widths={[200, 400, 600]} sizes="(min-width: 48rem) 13rem, 7rem" loading="eager" />
+      <div>
+        <h1>{title}</h1>
+        {date && <p>{fill(t.reading.updated, { date })}</p>}
+      </div>
+    </div>
+    {long && (
+      <nav aria-label={t.reading.contents}>
+        <ol>{parts.map(({ slug, text }) => <li><a href={`#${slug}`}>{spaced(text)}</a></li>)}</ol>
+      </nav>
+    )}
+    <!-- Cloudflare would otherwise replace the addresses with a script. -->
+    <article set:html={`<!--email_off-->${words}<!--/email_off-->`} />
+  </main>
+  <Footer t={t} page={page} />
+</Base>
+
+<style>
+  main { padding: calc(4.75rem + env(safe-area-inset-top)) var(--edge) 2rem; }
+  .top :global(img) { width: 7rem; height: auto; margin-left: -0.7rem; mask-image: radial-gradient(closest-side, #000 82%, transparent); }
+  h1 { margin-top: 0.4rem; font-size: clamp(1.7rem, 0.6rem + 5.6vw, 4.75rem); }
+  .top p { margin-top: 1rem; }
+  nav { display: none; }
+
+  article { max-width: 42rem; margin-top: 2.5rem; font-size: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem); line-height: 1.6; }
+  article :global(h2) { margin-top: 3.25rem; font-size: clamp(1.45rem, 1.2rem + 0.95vw, 2.1rem); line-height: 1.12; scroll-margin-top: 2rem; }
+  article :global(p) { max-width: none; }
+  article :global(strong), article :global(a) { color: #fff; }
+  article :global(strong) { font-weight: 650; }
+  article :global(code) { font-family: var(--font-data); font-size: 0.9em; overflow-wrap: anywhere; }
+
+  article :global(table) { width: 100%; margin-top: 1.75rem; border-collapse: collapse; font-size: 0.95em; line-height: 1.5; }
+  article :global(th), article :global(td) { padding: 0.95rem 0; border-top: 1px solid rgb(255 255 255 / 0.16); color: var(--soft); text-align: start; vertical-align: top; }
+  article :global(th) { border: 0; font-weight: 400; }
+  article :global(td:first-child) { width: 33%; padding-right: 1.75rem; color: #fff; font-weight: 650; }
+  @media (max-width: 47.99rem) {
+    /* Each line of the table becomes a title with its text. */
+    article :global(table), article :global(tbody), article :global(tr), article :global(td) { display: block; width: auto; }
+    article :global(thead) { display: none; }
+    article :global(tr) { padding-block: 0.95rem; border-top: 1px solid rgb(255 255 255 / 0.16); }
+    article :global(td), article :global(td:first-child) { width: auto; padding: 0; border: 0; }
+  }
+
+  @media (min-width: 48rem) {
+    .top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 4vw; }
+    .top :global(picture) { order: 1; }
+    .top :global(img) { width: 13rem; margin: 0; }
+  }
+  @media (min-width: 64rem) {
+    .long { display: grid; grid-template-columns: 15rem minmax(0, 42rem); column-gap: clamp(3rem, 7vw, 8rem); }
+    .long .top { grid-column: 1 / -1; }
+    nav { display: block; position: sticky; top: 2.5rem; align-self: start; margin-top: 2.7rem; font-size: 1rem; line-height: 1.3; }
+    nav ol { scroll-target-group: auto; }
+    nav a { display: block; padding-block: 0.5rem; color: var(--soft); text-decoration: none; }
+    /* Where the reader is, for the browsers that know. */
+    nav a:target-current { color: #fff; font-weight: 650; }
+  }
+  @media (hover: hover) {
+    nav a:hover, article :global(a:hover) { color: var(--yellow); }
+  }
+
+  @media print {
+    main { display: block; padding: 0; }
+    nav, .top :global(img) { display: none; }
+    article { max-width: none; font-size: 10.5pt; }
+    article :global(h2) { margin-top: 0.7cm; }
+  }
+</style>

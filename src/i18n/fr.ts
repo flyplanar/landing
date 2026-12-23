@@ -143,4 +143,5 @@ export const fr: Copy = {
     ],
   },
   lost: { title: 'Cette porte n’existe pas', body: 'La page que tu cherches a changé de terminal, ou n’a jamais été annoncée.', back: 'Revenir à l’accueil' },
+  reading: { updated: 'Dernière mise à jour : {date}', contents: 'Sur cette page' },
 };

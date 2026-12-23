@@ -2,7 +2,7 @@
 import { LINKS, STORES } from '../config';
 import { DESTINATIONS, EARTH_LAP_KM, extraNanoseconds, flightKm, LOGBOOK, MOON_KM } from '../data/flights';
 import { COAST, TOWNS } from '../data/towns';
-import { copy, fill, type Locale } from '../i18n';
+import { address, copy, fill, type Locale } from '../i18n';
 import Base from '../layouts/Base.astro';
 import Actions from './Actions.astro';
 import Board from './Board.astro';
@@ -183,7 +183,7 @@ const released = Object.values(STORES).some(Boolean);
         <ul>
           <li><a href={LINKS.app}>{t.trust.app}</a></li>
           <li><a href={LINKS.server}>{t.trust.serverLink}</a></li>
-          <li><a href={LINKS.privacy[locale]}>{t.trust.privacy}</a></li>
+          <li><a href={address(locale, 'privacy')}>{t.trust.privacy}</a></li>
         </ul>
       </div>
     </section>

@@ -8,7 +8,7 @@ const NARROW = '\u202f';
 const WIDE = '\u00a0';
 
 /** Spaces that must not break: French punctuation, thousands, and a number with its unit. */
-function french(text: string): string {
+export function french(text: string): string {
   return text
     .replace(/ ([;!?»])/g, `${NARROW}$1`)
     .replace(/ :/g, `${WIDE}:`)
@@ -27,6 +27,13 @@ function everywhere<T>(value: T, change: (text: string) => string): T {
 }
 
 export const copy: Readonly<Record<Locale, Copy>> = { fr: everywhere(fr, french), en: everywhere(en, english) };
+
+/** The pages to read, besides the flight itself. */
+export type Page = 'privacy' | 'support';
+export const PAGES: readonly Page[] = ['privacy', 'support'];
+
+/** Where a page is, in a language. */
+export const address = (locale: Locale, page?: Page): string => copy[locale].path + (page ? `${page}/` : '');
 
 /** Replaces {name} in a sentence. */
 export const fill = (text: string, values: Readonly<Record<string, string>>): string => text.replace(/\{(\w+)\}/g, (_, key: string) => values[key] ?? '');

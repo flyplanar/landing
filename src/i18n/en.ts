@@ -142,4 +142,5 @@ export const en: Copy = {
     ],
   },
   lost: { title: 'This gate does not exist', body: 'The page you are looking for has changed terminal, or was never announced.', back: 'Back to the home page' },
+  reading: { updated: 'Last updated: {date}', contents: 'On this page' },
 };

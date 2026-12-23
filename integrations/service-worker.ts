@@ -8,9 +8,9 @@ import type { AstroIntegration } from 'astro';
 
 /**
  * The scene and its words. Screens of the app are saved as the visitor sees them (src/sw.ts), clips
- * never are, and stills are for browsers without WebGL.
+ * never are, and stills are for browsers without WebGL. Help opens in flight too.
  */
-const KEPT = [/^(?:en\/)?index\.html$/, /^_astro\/[^/]+\.(?:css|js)$/, /^_astro\/fonts\/.+\.woff2$/, /^_astro\/(?:close|near|far)-\w+\..+\.webp$/, /^_astro\/(?:day|night)\..+\.webp$/];
+const KEPT = [/^(?:en\/)?(?:privacy\/|support\/)?index\.html$/, /^_astro\/[^/]+\.(?:css|js)$/, /^_astro\/fonts\/.+\.woff2$/, /^_astro\/(?:close|near|far)-\w+\..+\.webp$/, /^_astro\/(?:day|night)\..+\.webp$/];
 
 /** A file of dist, as the address that Cloudflare Pages serves it at. */
 const address = (file: string) => `/${file.replace(/(^|\/)index\.html$/, '$1')}`;

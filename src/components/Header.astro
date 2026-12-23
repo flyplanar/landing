@@ -1,17 +1,17 @@
 ---
 import { Image } from 'astro:assets';
 import icon from '../assets/brand/icon.png';
-import type { Copy } from '../i18n';
+import { address, type Copy, type Page } from '../i18n';
 
-interface Props { t: Copy }
-const { t } = Astro.props;
+interface Props { t: Copy; page?: Page }
+const { t, page } = Astro.props;
 ---
 <header>
-  <a class="brand" href={t.path} aria-label="Planar">
+  <a class:list={['brand', { short: !page }]} href={t.path} aria-label="Planar">
     <Image src={icon} alt="" width={36} height={36} densities={[1, 2, 3]} loading="eager" />
     <span>Planar</span>
   </a>
-  <a class="language" href={t.other.path} hreflang={t.other.hreflang} lang={t.other.hreflang}>
+  <a class="language" href={address(t.other.hreflang, page)} hreflang={t.other.hreflang} lang={t.other.hreflang}>
     <span aria-hidden="true">{t.other.name}</span><span class="unseen">{t.other.label}</span>
   </a>
 </header>
@@ -32,6 +32,7 @@ const { t } = Astro.props;
   .brand :global(img) { width: 2.25rem; height: 2.25rem; border-radius: 22.5%; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.16); }
   .language { justify-content: center; min-width: 2.75rem; font-weight: 650; }
   @media (max-width: 30rem) {
-    .brand span { display: none; }
+    /* The island takes the middle of the flight. */
+    .short span { display: none; }
   }
 </style>

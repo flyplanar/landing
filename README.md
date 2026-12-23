@@ -29,7 +29,7 @@ Create the project from this repository, not with a direct upload: a direct uplo
 | Build command    | `npm run build` |
 | Output directory | `dist`          |
 
-There is nothing else to set. `.node-version` picks Node, `public/_headers` the security and cache headers, `public/_redirects` the short links (`/github`, `/privacy`, `/support`).
+There is nothing else to set. `.node-version` picks Node, `public/_headers` the security and cache headers, `public/_redirects` the short link `/github`.
 
 Then add `flyplanar.app` in **Custom domains**. Cloudflare can also add its own scripts to the pages of a domain. Check that these two are off:
 
@@ -40,6 +40,7 @@ Then add `flyplanar.app` in **Custom domains**. Cloudflare can also add its own 
 
 - **The app is out.** Paste the links of the stores in `src/config.ts`. The page then shows download buttons.
 - **The words.** `src/i18n/fr.ts` and `src/i18n/en.ts`. TypeScript complains if a sentence is missing in one language.
+- **Privacy and help.** `src/pages/privacy.md` and `src/pages/support.md`, with their English versions in `src/pages/en/`.
 - **The publisher and the host.** French law wants a site to name them: they are in the first line of `credits`, in both files. Change it if the site moves away from Cloudflare.
 - **The flight.** `src/scene/shots.ts` holds every camera position, light and globe, by name. A section picks its shots with `data-shots`, and the scroll goes from one to the next.
 - **The logbook flights.** `src/data/flights.ts`.

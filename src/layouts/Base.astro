@@ -1,16 +1,20 @@
 ---
 import { Font } from 'astro:assets';
-import type { Copy } from '../i18n';
+import { address, type Copy, type Page } from '../i18n';
 import '../styles/global.css';
 
 interface Props {
   t: Copy;
+  /** Without it, this is the flight itself. */
+  page?: Page;
   title?: string;
+  description?: string;
   /** Pages that search engines should skip. */
   hidden?: boolean;
 }
-const { t, title = t.meta.title, hidden = false } = Astro.props;
-const here = new URL(t.path, Astro.site).href;
+const { t, page, title = t.meta.title, description = t.meta.description, hidden = false } = Astro.props;
+const there = (locale: Copy['locale']) => new URL(address(locale, page), Astro.site).href;
+const here = there(t.locale);
 const image = new URL(`/og-${t.locale}.jpg`, Astro.site).href;
 const card = {
   '@context': 'https://schema.org',
@@ -31,19 +35,19 @@ const card = {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
-    <meta name="description" content={t.meta.description} />
+    <meta name="description" content={description} />
     <meta name="theme-color" content="#141b2e" />
     <meta name="generator" content={Astro.generator} />
     {hidden ? <meta name="robots" content="noindex" /> : (
       <>
         <link rel="canonical" href={here} />
         <link rel="alternate" hreflang={t.locale} href={here} />
-        <link rel="alternate" hreflang={t.other.hreflang} href={new URL(t.other.path, Astro.site).href} />
-        <link rel="alternate" hreflang="x-default" href={new URL('/en/', Astro.site).href} />
+        <link rel="alternate" hreflang={t.other.hreflang} href={there(t.other.hreflang)} />
+        <link rel="alternate" hreflang="x-default" href={there('en')} />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="Planar" />
         <meta property="og:title" content={title} />
-        <meta property="og:description" content={t.meta.description} />
+        <meta property="og:description" content={description} />
         <meta property="og:url" content={here} />
         <meta property="og:locale" content={t.locale === 'fr' ? 'fr_FR' : 'en_US'} />
         <meta property="og:image" content={image} />
@@ -51,7 +55,7 @@ const card = {
         <meta property="og:image:height" content="630" />
         <meta property="og:image:alt" content={t.meta.imageAlt} />
         <meta name="twitter:card" content="summary_large_image" />
-        <script is:inline type="application/ld+json" set:html={JSON.stringify(card)} />
+        {!page && <script is:inline type="application/ld+json" set:html={JSON.stringify(card)} />}
       </>
     )}
     <link rel="icon" href="/favicon.ico" sizes="32x32" />

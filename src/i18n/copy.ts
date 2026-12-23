@@ -33,6 +33,8 @@ export interface Copy {
   boarding: Block & { appStore: string; testFlight: string; googlePlay: string; openTitle: string; openBody: string };
   footer: { support: string; privacy: string; contact: string; publisher: string; notice: string; captures: string; creditsTitle: string; /** With links, in HTML. */ credits: readonly string[] };
   lost: Block & { back: string };
+  /** Around the pages to read, such as the privacy policy. */
+  reading: { updated: string; contents: string };
 }
 
 export type Destination = 'HND' | 'JFK' | 'KEF' | 'RUN' | 'GRU' | 'CPT' | 'DPS';
