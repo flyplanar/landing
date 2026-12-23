@@ -306,7 +306,8 @@ const released = Object.values(STORES).some(Boolean);
     .pitch h1, .pitch h1:lang(en) { --column: min(46vw, 44rem); }
     .window { position: absolute; inset: 1rem max(9vw, var(--edge)) 0 auto; width: min(27vw, 47svh); margin: auto 0; }
 
-    .leg .words::before { content: none; }
+    .leg h2, .trust h2 { font-size: clamp(2.2rem, min(1.35rem + 3.7vw, 13svh, 5.1vw), 4.9rem); }
+    .leg .words::before, .next .words::before { content: none; }
     .group::before { content: ''; mask-image: linear-gradient(transparent, #000 60svh, #000 calc(100% - 34svh), transparent); background: linear-gradient(90deg, rgb(var(--shade) / 0.6), rgb(var(--shade) / 0.34) 38%, transparent 66%); }
     .group.day::before { background: linear-gradient(90deg, rgb(var(--shade) / 0.74), rgb(var(--shade) / 0.62) 38%, transparent 74%); }
     .group.left::before { transform: scaleX(-1); }

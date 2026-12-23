@@ -35,7 +35,7 @@ export const en: Copy = {
     follow: 'Follow the project on GitHub',
   },
   prepare: {
-    title: 'Get your flight ready before you go',
+    title: 'Get your flight ready before\u00a0you\u00a0go',
     body: 'Add your flight number or scan your boarding pass. Planar downloads the detailed map of the route, the terrain and the towns you will fly over.',
     note: 'Paris to Nice takes about 65 MB, plus 43 MB the first time for the world map.',
     screen: 'Planar: a Paris to Nice flight ready for airplane mode, with its map, terrain and places downloaded.',
@@ -49,7 +49,7 @@ export const en: Copy = {
     screen: 'Planar: the weather at the Paris and Nice airports, one sentence each, with the pilots’ code underneath.',
   },
   airplane: {
-    title: 'Follow it, even in airplane mode',
+    title: 'Follow it, even in airplane\u00a0mode',
     body: 'Start tracking on board, before take-off, ideally near a window. GPS works without a network, and so does Planar: your position, speed, altitude and the distance left are worked out on your phone. If the signal drops, Planar estimates where you are and shows how far off it may be.',
     page: 'This page works offline too. Switch to airplane mode and reload it.',
     saved: 'Page saved on your device.',
@@ -90,7 +90,7 @@ export const en: Copy = {
     screen: 'Planar: the logbook, with a globe covered in routes, 33 flights, 113,130 kilometres and 154 hours in the air.',
   },
   fun: {
-    title: 'Your flights, in perspective',
+    title: 'Your flights, in\u00a0perspective',
     body: 'How many laps of the Earth, how far on the way to the Moon, how many Everests below your feet: Planar keeps count. There are even 15 badges to earn.',
     screen: 'Planar: the logbook compares your flights with a lap of the Earth, the way to the Moon and Everest.',
   },
@@ -107,7 +107,7 @@ export const en: Copy = {
     screen: 'Planar: Léa’s flights, with New York to Nice planned for tomorrow.',
   },
   trust: {
-    title: 'No account, no ads, no trackers',
+    title: 'No\u00a0account, no\u00a0ads, no\u00a0trackers',
     body: 'In flight, your position stays on your phone. The app and the server are open source, under the MIT licence: you can read all of their code.',
     server: 'Want a backup at home? Set up your own Planar server: it keeps your flights and replays them in a web logbook.',
     app: 'App source code',

@@ -49,9 +49,10 @@ export const fr: Copy = {
     screen: 'Écran de Planar : la météo des aéroports de Paris et de Nice, une phrase chacun, avec le code des pilotes en dessous.',
   },
   airplane: {
-    title: 'Suis-le même en mode avion',
+    title: 'Suis-le même en mode\u00a0avion',
     body: 'Lance le suivi à bord, avant le décollage, de préférence près d’un hublot. Le GPS marche sans réseau, et Planar aussi : ta position, ta vitesse, ton altitude et la distance qui reste sont calculées dans ton téléphone. Si le signal se perd, Planar estime où tu es et affiche la marge d’erreur.',
-    page: 'Cette page aussi marche hors ligne. Passe en mode avion et recharge-la.',
+    // The invisible sign keeps “recharge-la” on one line.
+    page: 'Cette page aussi marche hors ligne. Passe en mode avion et recharge-\u2060la.',
     saved: 'Page enregistrée sur ton appareil.',
     proof: 'Tu es hors ligne, et la page est toujours là.',
     screen: 'Écran de Planar en vol près de Grenoble : l’avion sur la carte, 467 nœuds, 36 089 pieds, encore 206 kilomètres.',
@@ -90,7 +91,7 @@ export const fr: Copy = {
     screen: 'Écran de Planar : le carnet, avec un globe couvert de trajets, 33 vols, 113 130 kilomètres et 154 heures en l’air.',
   },
   fun: {
-    title: 'Tes vols, en perspective',
+    title: 'Tes vols, en\u00a0perspective',
     body: 'Combien de tours de la Terre, quelle part du chemin vers la Lune, combien de fois l’Everest sous tes pieds : Planar tient les comptes. Il y a même 15 badges à décrocher.',
     screen: 'Écran de Planar : le carnet compare tes vols au tour de la Terre, au chemin vers la Lune et à l’Everest.',
   },
@@ -107,7 +108,7 @@ export const fr: Copy = {
     screen: 'Écran de Planar : les vols de Léa, avec un New York–Nice prévu demain.',
   },
   trust: {
-    title: 'Sans compte, sans pub, sans traceur',
+    title: 'Sans compte, sans\u00a0pub, sans\u00a0traceur',
     body: 'En vol, ta position reste sur ton téléphone. L’app et le serveur sont open source, sous licence MIT : tu peux lire tout leur code.',
     server: 'Tu veux une sauvegarde chez toi ? Installe ton propre serveur Planar : il garde tes vols et les rejoue dans un carnet web.',
     app: 'Code de l’app',
