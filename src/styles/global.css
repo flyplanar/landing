@@ -18,6 +18,8 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 html {
+  /* Everything grows with a screen larger than 1920 by 1080. */
+  font-size: clamp(100%, min(0.8333vw, 1.4815vh), 150%);
   background: var(--cabin);
   color: var(--ink);
   color-scheme: dark;
