@@ -132,7 +132,8 @@ export const en: Copy = {
     captures: 'The screens show the real app, with a simulated Paris to Nice flight and made-up flights. The landscape is drawn from the real terrain on the left of that route, with heights increased by half.',
     creditsTitle: 'Sources and credits',
     credits: [
-      'Terrain: Terrain Tiles on AWS, from SRTM, EU-DEM and other public data.',
+      'Site published by MetrixMedia, hosted by Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, USA, phone\u00a0+1\u00a0650\u00a0319\u00a08930.',
+      'Terrain: Terrain Tiles on AWS. Europe: produced using Copernicus data and information funded by the European Union (EU\u2060-\u2060DEM layers). Austria: © offene Daten Österreichs, Digitales Geländemodell (DGM) Österreich. SRTM and GMTED2010: courtesy of the U.S. Geological Survey. ETOPO1: NOAA.',
       'Ground: <a href="https://s2maps.eu">Sentinel-2 cloudless 2016</a> by EOX IT Services GmbH (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), contains modified Copernicus Sentinel data 2016.',
       'City lights and the Earth from space: NASA Earth Observatory, Black Marble and Blue Marble.',
       'Maps in the screens: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, Protomaps. Towns: <a href="https://www.geonames.org">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).',

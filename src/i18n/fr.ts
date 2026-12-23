@@ -133,7 +133,8 @@ export const fr: Copy = {
     captures: 'Les écrans montrent la vraie app, avec un vol Paris–Nice simulé et des vols inventés. Le paysage est calculé à partir du relief réel vu à gauche de ce trajet, avec des hauteurs augmentées de moitié.',
     creditsTitle: 'Sources et crédits',
     credits: [
-      'Relief : Terrain Tiles sur AWS, à partir des données SRTM, EU-DEM et autres sources publiques.',
+      'Site édité par MetrixMedia, hébergé par Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, États-Unis, téléphone\u00a0+1\u00a0650\u00a0319\u00a08930.',
+      'Relief : Terrain Tiles sur AWS. Europe : produit à partir de données et d’informations Copernicus financées par l’Union européenne (EU\u2060-\u2060DEM). Autriche : © offene Daten Österreichs, Digitales Geländemodell (DGM) Österreich. SRTM et GMTED2010 : U.S. Geological Survey. ETOPO1 : NOAA.',
       'Sol : <a href="https://s2maps.eu">Sentinel-2 cloudless 2016</a> par EOX IT Services GmbH (<a href="https://creativecommons.org/licenses/by/4.0/deed.fr">CC BY 4.0</a>), contient des données Copernicus Sentinel modifiées de 2016.',
       'Lumières des villes et Terre vue de l’espace : NASA Earth Observatory, Black Marble et Blue Marble.',
       'Cartes dans les écrans : © les contributeurs d’<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, Protomaps. Villes : <a href="https://www.geonames.org">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.fr">CC BY 4.0</a>).',
