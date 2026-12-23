@@ -1,6 +1,6 @@
 /** The canvas behind the page: landscape, aircraft window and globe, at a resolution the device can hold. */
 import { createCabin, WINDOW_RATIO, FRAME, type Cabin, type CabinView } from './cabin.ts';
-import { createGlobe, type Globe, type Route } from './globe.ts';
+import { createGlobe, type Flight, type Globe } from './globe.ts';
 import { createLandscape, direction } from './landscape.ts';
 import type { Shot } from './shots.ts';
 import { createTopReader, type Colour, type TopReader } from './top.ts';
@@ -10,8 +10,7 @@ export interface Picture {
   shot: Shot;
   /** The aircraft window, in CSS pixels from the top left, until the eye has gone through it. */
   cabin: CabinView | null;
-  routes: readonly Route[];
-  flown: readonly number[];
+  flights: readonly Flight[];
   /** How dark it gets behind the words that stand on the landscape, from 0 to 1. */
   veil: number;
 }
@@ -68,7 +67,7 @@ export function createStage(canvas: HTMLCanvasElement, modest: boolean, onLost: 
       const next = (planet ??= createGlobe(gl));
       next.load().then(() => { globe = next; }, () => setTimeout(() => { asked = false; }, 5000));
     },
-    draw({ shot, cabin: frame, routes, flown, veil }, time) {
+    draw({ shot, cabin: frame, flights, veil }, time) {
       fit();
       const [w, h] = [canvas.width, canvas.height];
       gl.viewport(0, 0, w, h);
@@ -85,7 +84,7 @@ export function createStage(canvas: HTMLCanvasElement, modest: boolean, onLost: 
         const seen = sz > 0 && shot.look.sun[1] > -4;
         cabin.draw(scaled, shot.look, { width: w, height: h }, seen ? [sx, sy] : null);
       }
-      if (globe && shot.globe.fade > 0) globe.draw({ ...shot.globe, routes, flown }, { width: w, height: h, ratio, lens: landscape.lens(), view: landscape.view() }, time);
+      if (globe && shot.globe.fade > 0) globe.draw({ ...shot.globe, flights }, { width: w, height: h, ratio, lens: landscape.lens(), view: landscape.view() }, time);
 
       const now = performance.now();
       if (reader && now - read > 90) {

@@ -7,7 +7,7 @@ import type { Camera } from './landscape.ts';
 import type { GlobeView } from './globe.ts';
 import { LOOKS, mixLooks, type Look } from './looks.ts';
 
-export interface GlobeShot extends Omit<GlobeView, 'routes' | 'flown'> {
+export interface GlobeShot extends Omit<GlobeView, 'flights'> {
   /** How far above the middle of the globe a chosen flight is shown, degrees. */
   rise: number;
 }
@@ -16,8 +16,10 @@ export interface Shot {
   camera: Camera;
   look: Look;
   globe: GlobeShot;
-  /** How many of the logbook's flights are drawn. */
+  /** How many of the logbook's flights have been flown. */
   flown: number;
+  /** How visible they are, from 0 to 1. */
+  drawn: number;
 }
 
 type Change = Partial<Omit<Camera, 'shift'>> & { shift?: readonly [number, number] };
@@ -31,6 +33,7 @@ interface Draft extends Change {
   globe?: Partial<GlobeShot>;
   uprightGlobe?: Partial<GlobeShot>;
   flown?: number;
+  drawn?: number;
 }
 
 const SEAT: Camera = { along: 428, altitude: 11, yaw: 0, pitch: 0, roll: 0, fov: 40, shift: [0, 0] };
@@ -93,25 +96,26 @@ const DRAFTS = {
     upright: { shift: [0, -0.75] },
     uprightGlobe: { centre: [0, 0, 3.1] },
   },
+  // The Earth alone: the flights fade, so that none of them crosses the words.
   trust: {
-    along: 685, altitude: 6.2, yaw: 15, pitch: 30, fov: 46, look: night, flown: 0,
+    along: 685, altitude: 6.2, yaw: 15, pitch: 30, fov: 46, look: night, flown: 8, drawn: 0,
     globe: { fade: 1, centre: [0, -1.35, 2.3], facing: { lat: 40, lon: 10 }, sun: [0.02, -0.22, 1], grid: 0 },
     uprightGlobe: { centre: [0, -1.4, 3] },
   },
   // The sun stays behind the Earth until the last words have settled above it.
   boarding: {
-    along: 685, altitude: 6.2, yaw: 15, pitch: 30, fov: 46, look: night, flown: 0,
+    along: 685, altitude: 6.2, yaw: 15, pitch: 30, fov: 46, look: night, flown: 8, drawn: 0,
     globe: { fade: 1, centre: [0, -1.18, 1.35], facing: { lat: 46, lon: 6 }, sun: [0.06, -0.19, 1], grid: 0 },
     uprightGlobe: { centre: [0, -1.24, 1.75] },
   },
   sunrise: {
-    along: 685, altitude: 6.2, yaw: 15, pitch: 30, fov: 46, look: night, flown: 0,
+    along: 685, altitude: 6.2, yaw: 15, pitch: 30, fov: 46, look: night, flown: 8, drawn: 0,
     globe: { fade: 1, centre: [0, -1.18, 1.35], facing: { lat: 46, lon: 10 }, sun: [0.07, -0.108, 1], grid: 0 },
     uprightGlobe: { centre: [0, -1.24, 1.75] },
   },
   // The Earth goes up with the end of the page, and the sun with it.
   risen: {
-    along: 685, altitude: 6.2, yaw: 15, pitch: 30, fov: 46, look: night, flown: 0, shift: [0, 0.36],
+    along: 685, altitude: 6.2, yaw: 15, pitch: 30, fov: 46, look: night, flown: 8, drawn: 0, shift: [0, 0.36],
     globe: { fade: 1, centre: [0, -1.18, 1.35], facing: { lat: 46, lon: 14 }, sun: [0.075, -0.07, 1], grid: 0 },
     upright: { shift: [0, 0.72] },
     uprightGlobe: { centre: [0, -1.24, 1.75] },
@@ -125,7 +129,7 @@ const TALL = 700;
 const SHORT = 550;
 
 export function shot(name: ShotName, screen: { width: number; height: number }): Shot {
-  const { look, upright: change, sink = 0, globe, uprightGlobe, flown = 0, ...framing }: Draft = DRAFTS[name];
+  const { look, upright: change, sink = 0, globe, uprightGlobe, flown = 0, drawn = 1, ...framing }: Draft = DRAFTS[name];
   const upright = screen.height > screen.width;
   const camera = { ...SEAT, ...framing, ...(upright ? change : undefined) };
   const cramped = upright ? Math.min(1, Math.max(0, (TALL - screen.height) / (TALL - SHORT))) : 0;
@@ -134,6 +138,7 @@ export function shot(name: ShotName, screen: { width: number; height: number }):
     look,
     globe: { ...BELOW, ...globe, ...(upright ? uprightGlobe : undefined) },
     flown,
+    drawn,
   };
 }
 
@@ -159,5 +164,6 @@ export function mixShots(a: Shot, b: Shot, t: number): Shot {
       rise: mix(a.globe.rise, b.globe.rise, t),
     },
     flown: mix(a.flown, b.flown, t),
+    drawn: mix(a.drawn, b.drawn, t),
   };
 }

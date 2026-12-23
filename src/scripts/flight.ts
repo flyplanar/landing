@@ -173,8 +173,8 @@ function fly(stage: Stage, hero: HTMLElement): void {
 
     const frame: Frame = { y, now, elapsed: step, height: innerHeight, shot, stage, still };
     logbook.update(frame);
-    const { shot: seen, routes, flown } = logbook.picture(shot);
-    stage.draw({ shot: seen, cabin: blind.cabin(), routes, flown, veil }, still ? 0 : now / 1000);
+    const { shot: seen, flights } = logbook.picture(shot);
+    stage.draw({ shot: seen, cabin: blind.cabin(), flights, veil }, still ? 0 : now / 1000);
     veil = Math.max(0, ...towns.map((part) => part.update(frame)));
     statusBar?.update();
     island?.update(frame);

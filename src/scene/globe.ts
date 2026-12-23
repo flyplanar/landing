@@ -23,6 +23,15 @@ export interface Route {
   colours: readonly [Vec3, Vec3, Vec3];
 }
 
+/** A flight as it is drawn. */
+export interface Flight {
+  route: Route;
+  /** How much of it has been flown, from 0 to 1. */
+  flown: number;
+  /** How visible it is, from 0 to 1. */
+  fade: number;
+}
+
 export interface GlobeView {
   /** 0: nothing, 1: the globe hides the landscape. */
   fade: number;
@@ -34,9 +43,7 @@ export interface GlobeView {
   sun: Vec3;
   /** How visible the wire globe is. */
   grid: number;
-  routes: readonly Route[];
-  /** How much of each route has been flown, from 0 to 1. */
-  flown: readonly number[];
+  flights: readonly Flight[];
 }
 
 export interface Globe {
@@ -134,14 +141,13 @@ export function createGlobe(gl: WebGL2RenderingContext): Globe {
 
       line.use();
       const width = 2.2 * screen.ratio;
-      line.set({ u_turn: turn, u_centre: centre, u_lens: lens, u_screen: size, u_width: width, u_fade: view.fade });
+      line.set({ u_turn: turn, u_centre: centre, u_lens: lens, u_screen: size, u_width: width });
       gl.bindVertexArray(ribbon);
-      view.routes.forEach((route, i) => {
-        const head = view.flown[i] ?? 0;
-        if (head <= 0) return;
-        line.set({ u_from: onSphere(route.from), u_to: onSphere(route.to), u_colours: route.colours.flat(), u_head: head });
+      const flights = view.flights.filter(({ flown, fade }) => flown > 0 && fade > 0);
+      for (const { route, flown, fade } of flights) {
+        line.set({ u_from: onSphere(route.from), u_to: onSphere(route.to), u_colours: route.colours.flat(), u_head: flown, u_fade: view.fade * fade });
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, (SEGMENTS + 1) * 2);
-      });
+      }
 
       mark.use();
       mark.set({ u_screen: size });
@@ -151,21 +157,19 @@ export function createGlobe(gl: WebGL2RenderingContext): Globe {
         mark.set({ u_place: [at[0], at[1], seen * view.fade], u_shape: [half * screen.ratio, angle, kind], u_colour: colour });
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       };
-      view.routes.forEach((route, i) => {
-        const head = view.flown[i] ?? 0;
-        if (head <= 0) return;
+      for (const { route, flown: head, fade } of flights) {
         for (const [t, colour] of [[0, route.colours[0]], [1, route.colours[2]]] as const) {
           const p = seenFrom(onRoute(route, t));
           const shown = t === 0 ? Math.min(1, head * 12) : Math.max(0, head * 12 - 11);
-          if (visible(p) && shown > 0) draw(toScreen(p), shown, 7, 0, 0, colour);
+          if (visible(p) && shown > 0) draw(toScreen(p), shown * fade, 7, 0, 0, colour);
         }
-        if (head >= 1) return;
+        if (head >= 1) continue;
         const p = seenFrom(onRoute(route, head));
-        if (!visible(p)) return;
+        if (!visible(p)) continue;
         const [a, b] = [toScreen(seenFrom(onRoute(route, Math.max(0, head - 0.01)))), toScreen(seenFrom(onRoute(route, Math.min(1, head + 0.01))))];
         const angle = Math.atan2(-(b[0] - a[0]) * screen.width, (b[1] - a[1]) * screen.height);
-        draw(toScreen(p), Math.min(1, head * 20, (1 - head) * 20), 13, angle, 1, [1, 1, 1]);
-      });
+        draw(toScreen(p), Math.min(1, head * 20, (1 - head) * 20) * fade, 13, angle, 1, [1, 1, 1]);
+      }
       gl.disable(gl.BLEND);
     },
   };

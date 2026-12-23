@@ -1,7 +1,7 @@
 /** The globe of the logbook: flights draw themselves as you scroll, and you can turn it by hand. */
 import { AIRPORTS, EARTH_LAP_KM, extraNanoseconds, flightKm, LOGBOOK, MOON_KM, type Airport } from '../data/flights.ts';
 import { interpolateGreatCircle, type LatLon } from '../lib/geo.ts';
-import type { Route } from '../scene/globe.ts';
+import type { Flight, Route } from '../scene/globe.ts';
 import { hex } from '../scene/looks.ts';
 import type { Shot } from '../scene/shots.ts';
 import { clamp, ease, type Frame } from './frame.ts';
@@ -13,7 +13,7 @@ const OVERLAP = 1.8;
 
 export interface Logbook {
   update(frame: Pick<Frame, 'now' | 'elapsed' | 'still' | 'shot'>): void;
-  picture(shot: Shot): { shot: Shot; routes: readonly Route[]; flown: readonly number[] };
+  picture(shot: Shot): { shot: Shot; flights: readonly Flight[] };
 }
 
 export function createLogbook(language: string): Logbook {
@@ -38,6 +38,8 @@ export function createLogbook(language: string): Logbook {
   let spin = 0;
   let held: { id: number; x: number; y: number; at: number } | null = null;
   let trip: { route: Route; middle: LatLon; since: number } | null = null;
+  /** The one chosen just before, while it goes. */
+  let former: { route: Route; flown: number; since: number } | null = null;
   let choosing = false;
   let focus = 0;
   let aim: LatLon = { lat: 0, lon: 0 };
@@ -71,9 +73,13 @@ export function createLogbook(language: string): Logbook {
   // On an iPhone it can only be turned once it fills the screen (Home.astro): before, a finger on it means to scroll.
   if (area) new IntersectionObserver((entries) => area.classList.toggle('near', (entries.at(-1)?.intersectionRatio ?? 0) > 0.9), { threshold: 0.9 }).observe(area);
 
+  /** The Earth starts to turn, then the aircraft leaves. */
+  const progress = (since: number) => (calm ? 1 : ease((clock - since - 450) / 2600));
+
   const go = (to: Airport) => {
     const [from, arrival] = [AIRPORTS.CDG, AIRPORTS[to]];
     const km = flightKm(['CDG', to]);
+    former = trip && !calm ? { route: trip.route, flown: progress(trip.since), since: clock } : null;
     trip = { route: { from, to: arrival, colours: ICON }, middle: interpolateGreatCircle(from, arrival, 0.5), since: clock };
     if (!result?.dataset.sentence) return;
     const values: Record<string, string> = {
@@ -135,13 +141,13 @@ export function createLogbook(language: string): Logbook {
         lat: clamp(facing.lat + (aim.lat * 0.8 - rise - facing.lat) * focus + tilt, -80, 80),
         lon: facing.lon + (lon - facing.lon) * focus + turn,
       };
-      const flight = trip && focus > 0.01 ? (calm ? 1 : ease((clock - trip.since - 450) / 2600)) : 0;
-      return {
-        shot: { ...shot, globe: { ...shot.globe, facing: seen } },
-        routes: trip ? [...routes, trip.route] : routes,
-        // The past steps aside for the next one.
-        flown: trip ? [...flown.map((part) => part * (1 - ease(focus * 1.4 - 0.2))), flight * ease(focus * 3)] : flown,
-      };
+      // The past steps aside for the next flight, and for the last words of the page before they arrive.
+      const past = (1 - ease(focus * 1.4 - 0.2)) * ease(shot.drawn * 3 - 2);
+      const flights: Flight[] = routes.map((route, i) => ({ route, flown: flown[i]!, fade: past }));
+      const next = focus > 0.01 ? ease(focus * 3) : 0;
+      if (trip) flights.push({ route: trip.route, flown: progress(trip.since), fade: next });
+      if (former) flights.push({ route: former.route, flown: former.flown, fade: next * (1 - ease((clock - former.since) / 400)) });
+      return { shot: { ...shot, globe: { ...shot.globe, facing: seen } }, flights };
     },
   };
 }
