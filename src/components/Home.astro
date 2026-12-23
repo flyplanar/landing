@@ -358,12 +358,13 @@ const released = Object.values(STORES).some(Boolean);
     .pitch :global(.actions) { gap: 0.3rem 1.2rem; margin-top: 0.7rem; font-size: 0.95rem; }
   }
 
-  /* Zoomed in three times or more, words no longer fit in one screen: nothing is pinned, nothing is cut. */
-  @media (max-height: 20rem) and (max-width: 39.99rem) {
+  /* With large letters or zoomed in, words no longer fit in one screen: nothing is pinned, nothing is cut. */
+  @media (max-height: 34rem) and (max-width: 39.99rem) {
     .drag { display: none; }
     .hero, .logbook, .boarding { height: auto; }
     .hero .pin, .logbook .pin, .boarding .pin { position: relative; top: 0; height: auto; min-height: 100svh; overflow: visible; }
-    .pitch { opacity: 1; transform: none; }
+    .pitch { opacity: 1; transform: none; background: linear-gradient(transparent, rgb(20 27 46 / 0.88) 2.4rem); }
+    :global(.flying) #carnet { scroll-margin-top: 0; }
   }
 
   @media (prefers-reduced-motion: reduce) {
