@@ -23,10 +23,16 @@ const { footer, locale } = Astro.props.t;
 
 <style>
   /* The sun stays in sight above the last words. The page ends in plain night, which Safari goes on with below it. */
-  footer { --sky: max(9rem, 26svh); position: relative; padding: var(--sky) var(--edge) calc(2.5rem + env(safe-area-inset-bottom)); --shade: 4 8 20; background: linear-gradient(transparent 3rem, rgb(var(--shade) / 0.86) calc(var(--sky) - 1rem), rgb(var(--shade) / 0.86) 70%, rgb(var(--shade))); font-size: 0.95rem; }
+  footer { --sky: max(9rem, 26svh); position: relative; padding: var(--sky) var(--edge) calc(2.5rem + env(safe-area-inset-bottom)); --shade: 4 8 20; background: linear-gradient(transparent calc(var(--sky) - 3rem), rgb(var(--shade) / 0.86) calc(var(--sky) + 0.4rem), rgb(var(--shade) / 0.86) 70%, rgb(var(--shade))); font-size: 0.95rem; }
   .links { display: flex; flex-wrap: wrap; gap: 0 1.8rem; font-weight: 600; }
   .links a { display: inline-block; padding-block: 0.7rem; }
   p, details { max-width: 62em; margin-top: 1rem; color: rgb(255 255 255 / 0.72); }
   summary { width: fit-content; padding-block: 0.7rem; cursor: pointer; }
-  details li { margin-top: 0.45rem; }
+  details li { break-inside: avoid; }
+  details li + li { margin-top: 0.45rem; }
+  /* Side by side, the credits leave the sun in sight. */
+  @media (min-width: 64rem) {
+    details { max-width: none; }
+    details ul { columns: 2; column-gap: 4vw; }
+  }
 </style>

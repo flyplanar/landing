@@ -62,7 +62,7 @@ export function createStatusBar(stage: Stage): StatusBar | null {
       });
       if (!footer) return;
       const style = getComputedStyle(footer);
-      veils.push({ top: box(footer).top + 3 * rem, bottom: Infinity, rise: parseFloat(style.paddingTop) - 4 * rem, strength: 0.86, colour: shade(style) });
+      veils.push({ top: box(footer).top + parseFloat(style.paddingTop) - 3 * rem, bottom: Infinity, rise: 3.4 * rem, strength: 0.86, colour: shade(style) });
       last = document.documentElement.scrollHeight - innerHeight * 1.5;
       ground = `rgb(${shade(style).join(' ')})`;
     },
