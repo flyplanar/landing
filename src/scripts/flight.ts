@@ -31,15 +31,29 @@ const logbook = createLogbook(root.lang);
 const canvas = document.querySelector<HTMLCanvasElement>('[data-scene]');
 const hero = document.querySelector<HTMLElement>('[data-hero]');
 const modest = matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency || 8) <= 4;
-let flying = true;
+/** Ends the flight and takes back what it wrote on the page. */
+let stop: (() => void) | null = null;
 
-/** Without WebGL, stills of the same flight take the place of the picture. */
+/** Without WebGL, stills of the same flight take the place of the picture: from the start, or when the graphics card gives up. */
 function land(): void {
   if (root.classList.contains('grounded')) return;
-  flying = false;
+  const middle = innerHeight / 2;
+  const reading = all('.pin, .words, .next, .trust').find((part) => {
+    const { top, bottom } = part.getBoundingClientRect();
+    return top < middle && bottom > middle;
+  });
+  const top = reading?.getBoundingClientRect().top ?? 0;
+
+  stop?.();
   root.classList.remove('flying');
   root.classList.add('grounded');
-  document.querySelector<HTMLLinkElement>('[data-stills]')!.media = 'all';
+  const stills = document.querySelector<HTMLLinkElement>('[data-stills]')!;
+  stills.media = 'all';
+  // Sections are shorter without the flight: what is being read stays where it is.
+  const settle = () => { if (reading) scrollBy({ top: reading.getBoundingClientRect().top - top, behavior: 'instant' }); };
+  if (stills.sheet) settle();
+  else stills.addEventListener('load', settle, { once: true });
+
   const follow = () => island?.update({ y: scrollY, now: performance.now() });
   addEventListener('scroll', follow, { passive: true });
   new ResizeObserver(() => {
@@ -48,7 +62,14 @@ function land(): void {
   }).observe(document.body);
 }
 
-const stage = canvas && createStage(canvas, modest, land);
+function takeOff(): Stage | null {
+  try {
+    return canvas && createStage(canvas, modest, land);
+  } catch {
+    return null;
+  }
+}
+const stage = takeOff();
 if (stage && hero) fly(stage, hero);
 else land();
 
@@ -58,6 +79,7 @@ function fly(stage: Stage, hero: HTMLElement): void {
   const towns = all('[data-towns]').map(createTowns);
   const statusBar = createStatusBar(stage);
   const night = document.querySelector<HTMLElement>('[data-arrival]');
+  let flying = true;
   let dusk = Infinity;
 
   const measure = () => {
@@ -70,7 +92,15 @@ function fly(stage: Stage, hero: HTMLElement): void {
   };
   measure();
   // Fonts, pictures and rotations all move the sections.
-  new ResizeObserver(measure).observe(document.body);
+  const watcher = new ResizeObserver(measure);
+  watcher.observe(document.body);
+  stop = () => {
+    flying = false;
+    watcher.disconnect();
+    blind.clear();
+    for (const part of towns) part.clear();
+    statusBar?.clear();
+  };
 
   let y = scrollY;
   let last = performance.now();
@@ -89,15 +119,25 @@ function fly(stage: Stage, hero: HTMLElement): void {
     }, { passive: true });
   }
 
+  stage.ready.catch(land);
   // A view that arrives late still gets its blind lifted.
   Promise.race([stage.ready, new Promise((resolve) => setTimeout(resolve, 5000))]).then(() => {
     root.classList.add('ready');
     blind.lift();
-  }, land);
+  }, () => undefined);
 
   const loop = (now: number) => {
     if (!flying) return;
     requestAnimationFrame(loop);
+    try {
+      draw(now);
+    } catch (error) {
+      // A shader that this graphics card refuses, for example.
+      land();
+      throw error;
+    }
+  };
+  const draw = (now: number) => {
     odd = !odd;
     const still = calmly();
     const resting = now - touched > (modest ? RESTING.phone : RESTING.computer);

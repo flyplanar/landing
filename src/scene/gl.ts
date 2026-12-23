@@ -76,11 +76,22 @@ export interface TextureOptions {
   repeat?: boolean;
 }
 
+/** What a weak network drops is asked for twice more. */
+async function download(url: string, tries = 3): Promise<Blob> {
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+    return await response.blob();
+  } catch (error) {
+    if (tries === 1) throw error;
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    return download(url, tries - 1);
+  }
+}
+
 /** Downloads a picture and sends it to the GPU, byte for byte: these are measurements, not photos. */
 export async function loadTexture(gl: WebGL2RenderingContext, url: string, { channels, mipmaps = false, repeat = false }: TextureOptions): Promise<WebGLTexture> {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
-  const bitmap = await createImageBitmap(await response.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+  const bitmap = await createImageBitmap(await download(url), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
   const texture = gl.createTexture();
   if (!texture) throw new Error('WebGL context lost');
   gl.activeTexture(gl.TEXTURE0);

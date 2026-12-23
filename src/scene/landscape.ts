@@ -63,8 +63,8 @@ interface Band {
 
 interface Mesh {
   vertices: WebGLVertexArrayObject;
+  buffers: readonly WebGLBuffer[];
   count: number;
-  columns: number;
 }
 
 export interface Landscape {
@@ -82,7 +82,6 @@ export interface Landscape {
   view(): Float32Array;
   /** Screen position, from -1 to 1, of a place seen by the last camera; z is its distance (km), negative when behind. */
   project(along: number, heightKm: number, left: number): Vec3;
-  destroy(): void;
 }
 
 export function createLandscape(gl: WebGL2RenderingContext, detail: 'high' | 'low'): Landscape {
@@ -106,7 +105,8 @@ export function createLandscape(gl: WebGL2RenderingContext, detail: 'high' | 'lo
   let meshes: Mesh[] = [];
   let width = 1;
   let height = 1;
-  let halfWidth = 1;
+  /** What the meshes were built for: half the width of the view, and which way the screen is held. */
+  let built = { half: 0, upright: false };
   let basis = new Float32Array(9);
   let eye: Vec3 = [0, 11, 0];
   let lens: [number, number, number, number] = [1, 1, 0, 0];
@@ -128,10 +128,14 @@ export function createLandscape(gl: WebGL2RenderingContext, detail: 'high' | 'lo
 
   /** Meshes wide enough for this screen, however far the eye turns towards the nose. */
   const build = () => {
-    for (const mesh of meshes) gl.deleteVertexArray(mesh.vertices);
-    const half = Math.atan(halfWidth * 1.06);
-    const yaw = (height > width ? MAX_YAW.upright : MAX_YAW.wide) * RAD;
-    const spread = Math.tan(yaw + half) - Math.tan(yaw - half);
+    for (const { vertices, buffers } of meshes) {
+      gl.deleteVertexArray(vertices);
+      for (const buffer of buffers) gl.deleteBuffer(buffer);
+    }
+    const half = Math.atan(built.half * 1.06);
+    const yaw = (built.upright ? MAX_YAW.upright : MAX_YAW.wide) * RAD;
+    // On the widest windows the view reaches the horizon of a flat map: there is an end to it.
+    const spread = Math.tan(Math.min(yaw + half, 80 * RAD)) - Math.tan(yaw - half);
     meshes = strips.map(({ left, step }) => grid(gl, Math.ceil((left[1] * spread) / step) + 6, Math.ceil((left[1] - left[0]) / step)));
   };
 
@@ -141,8 +145,9 @@ export function createLandscape(gl: WebGL2RenderingContext, detail: 'high' | 'lo
     const half = Math.tan((camera.fov * RAD) / 2) * (portrait ? Math.min(1.75, Math.sqrt(height / width)) : 1);
     const wanted = half * (width / height);
     lens = [wanted, half, camera.shift[0], camera.shift[1]];
-    if (Math.abs(wanted - halfWidth) > 0.02) {
-      halfWidth = wanted;
+    if (portrait !== built.upright || wanted > built.half || wanted < built.half * 0.7) {
+      // With some room, so that a whole zoom only takes a few meshes.
+      built = { half: wanted * 1.1, upright: portrait };
       build();
     }
     const [sy, cy] = [Math.sin(camera.yaw * RAD), Math.cos(camera.yaw * RAD)];
@@ -204,7 +209,6 @@ export function createLandscape(gl: WebGL2RenderingContext, detail: 'high' | 'lo
     },
     draw(camera, look, time, scissor) {
       setCamera(camera);
-      gl.viewport(0, 0, width, height);
       if (scissor) {
         gl.enable(gl.SCISSOR_TEST);
         gl.scissor(...scissor);
@@ -260,9 +264,6 @@ export function createLandscape(gl: WebGL2RenderingContext, detail: 'high' | 'lo
       const w = at(6);
       return [at(0) / w / lens[0] + lens[2], at(3) / w / lens[1] + lens[3], w];
     },
-    destroy() {
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
-    },
   };
 }
 
@@ -284,20 +285,25 @@ function grid(gl: WebGL2RenderingContext, columns: number, rows: number): Mesh {
   for (let r = 0, i = 0; r < rows; r++) for (let c = 0; c < columns; c++) {
     const a = r * (columns + 1) + c;
     const b = a + columns + 1;
-    indices.set([a, b, a + 1, a + 1, b, b + 1], i);
-    i += 6;
+    indices[i++] = a;
+    indices[i++] = b;
+    indices[i++] = a + 1;
+    indices[i++] = a + 1;
+    indices[i++] = b;
+    indices[i++] = b + 1;
   }
   const vertices = gl.createVertexArray();
-  if (!vertices) throw new Error('WebGL context lost');
+  const [corners, triangles] = [gl.createBuffer(), gl.createBuffer()];
+  if (!vertices || !corners || !triangles) throw new Error('WebGL context lost');
   gl.bindVertexArray(vertices);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bindBuffer(gl.ARRAY_BUFFER, corners);
   gl.bufferData(gl.ARRAY_BUFFER, cells, gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.UNSIGNED_SHORT, false, 0, 0);
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, triangles);
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
   gl.bindVertexArray(null);
-  return { vertices, count: indices.length, columns };
+  return { vertices, buffers: [corners, triangles], count: indices.length };
 }
 
 function drawNoise(gl: WebGL2RenderingContext): WebGLTexture {

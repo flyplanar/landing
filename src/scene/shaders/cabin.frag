@@ -10,7 +10,6 @@ uniform vec3 u_high;       // and above
 uniform vec3 u_sun;        // colour of the sun, black when it is not in front
 uniform vec2 u_from;       // where the sun is from the middle of the window
 uniform float u_blur;      // the frame goes out of focus as the eye gets closer
-uniform float u_glow;      // how much of the light reaches the cabin
 uniform float u_ceiling;   // top of the screen, pixels
 
 const float TALL = 1.42;   // height over width, as in the app
@@ -33,7 +32,7 @@ void main() {
   float d = window(p);
   vec2 n = vec2(window(p + vec2(.01, 0.)) - window(p - vec2(.01, 0.)), window(p + vec2(0., .01)) - window(p - vec2(0., .01)));
   n /= max(length(n), 1e-4);
-  float open = (1. - u_blind) * u_glow;
+  float open = 1. - u_blind;
   vec4 o = vec4(0.);
 
   // The panes: a darker edge, a faint reflection, and the breather hole with its frost.
@@ -52,13 +51,13 @@ void main() {
   float slats = smoothstep(.19 - soft, .19 + soft, p.y - lip);
   float shade = mix(1., .8 + .2 * smoothstep(0., .55, rib) - .34 * smoothstep(.88, 1., rib), slats);
   vec3 blind = mix(vec3(.4, .45, .56), vec3(.56, .6, .7), smoothstep(-1.4, 1.4, p.y)) * mix(1.12, .8, slats) * shade;
-  blind = blind * (.4 + .3 * u_low) + u_low * (.1 + .16 * exp(-max(p.y - lip, 0.) * 5.)) * u_glow;
+  blind = blind * (.4 + .3 * u_low) + u_low * (.1 + .16 * exp(-max(p.y - lip, 0.) * 5.));
   float grip = max(abs(p.x) - .2, 0.);
   float slot = length(vec2(grip, p.y - lip - .1)) - .032;
   blind *= mix(.45, 1., smoothstep(-soft, soft, slot));
   blind *= 1. - .55 * exp(min(d, 0.) * 9.);
   over(o, blind, down);
-  over(o, u_low * 1.1, .55 * u_glow * exp(-abs(p.y - lip) * 70.) * step(.02, u_blind));
+  over(o, u_low * 1.1, .55 * exp(-abs(p.y - lip) * 70.) * step(.02, u_blind));
 
   // The seal, then the reveal: light plastic that catches the sky on its sill and the sun on its side.
   float t = clamp(d / REVEAL, 0., 1.);

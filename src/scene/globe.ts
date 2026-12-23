@@ -40,10 +40,9 @@ export interface GlobeView {
 }
 
 export interface Globe {
-  ready: Promise<void>;
+  /** Downloads its two maps; after a failure, can be called again for what is missing. */
+  load(): Promise<void>;
   draw(view: GlobeView, screen: { width: number; height: number; ratio: number; lens: readonly number[]; view: Float32Array }, time: number): void;
-  /** Screen position (-1 to 1) of a place on the ground at the last drawing, and whether it is on the visible side. */
-  project(place: LatLon): { x: number; y: number; visible: boolean };
 }
 
 const onSphere = ({ lat, lon }: LatLon): Vec3 => {
@@ -73,13 +72,6 @@ export function createGlobe(gl: WebGL2RenderingContext): Globe {
   let night: WebGLTexture | null = null;
   let day: WebGLTexture | null = null;
   const plane = drawPlane(gl);
-  const ready = Promise.all([
-    loadTexture(gl, nightPicture, { channels: 1, mipmaps: true, repeat: true }),
-    loadTexture(gl, dayPicture, { channels: 3, mipmaps: true, repeat: true }),
-  ]).then(([a, b]) => {
-    night = a;
-    day = b;
-  });
 
   let turn = new Float32Array(9);
   let centre: Vec3 = [0, 0, 4];
@@ -115,7 +107,15 @@ export function createGlobe(gl: WebGL2RenderingContext): Globe {
   };
 
   return {
-    ready,
+    async load() {
+      const [dark, bright] = await Promise.allSettled([
+        night ?? loadTexture(gl, nightPicture, { channels: 1, mipmaps: true, repeat: true }),
+        day ?? loadTexture(gl, dayPicture, { channels: 3, mipmaps: true, repeat: true }),
+      ]);
+      if (dark.status === 'fulfilled') night = dark.value;
+      if (bright.status === 'fulfilled') day = bright.value;
+      if (!night || !day) throw new Error('A map of the globe is missing');
+    },
     draw(view, screen, time) {
       if (!night || !day || view.fade <= 0) return;
       lens = screen.lens;
@@ -167,11 +167,6 @@ export function createGlobe(gl: WebGL2RenderingContext): Globe {
         draw(toScreen(p), Math.min(1, head * 20, (1 - head) * 20), 13, angle, 1, [1, 1, 1]);
       });
       gl.disable(gl.BLEND);
-    },
-    project(place) {
-      const p = seenFrom(onSphere(place));
-      const [x, y] = toScreen(p);
-      return { x, y, visible: visible(p) };
     },
   };
 }

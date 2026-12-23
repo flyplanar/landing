@@ -11,12 +11,13 @@ interface Veil {
   top: number;
   bottom: number;
   strength: number;
+  colour: readonly number[];
 }
-const NIGHT: Colour = [6, 13, 34];
 
 export interface StatusBar {
   measure(): void;
   update(): void;
+  clear(): void;
 }
 
 export function createStatusBar(stage: Stage): StatusBar | null {
@@ -32,12 +33,11 @@ export function createStatusBar(stage: Stage): StatusBar | null {
   let place = -1;
   let moved = 0;
 
-  /** How much of the sky is hidden at the top of the screen. */
-  const hidden = () => {
-    for (const { top, bottom, strength } of veils) {
-      if (scrollY > top && scrollY < bottom) return strength * clamp((scrollY - top) / rise) * clamp((bottom - scrollY) / fall);
-    }
-    return 0;
+  /** The veil at the top of the screen, and how much of the sky it hides. */
+  const hidden = (): { colour: readonly number[]; much: number } => {
+    const veil = veils.find(({ top, bottom }) => scrollY > top && scrollY < bottom);
+    if (!veil) return { colour: seen, much: 0 };
+    return { colour: veil.colour, much: veil.strength * clamp((scrollY - veil.top) / rise) * clamp((veil.bottom - scrollY) / fall) };
   };
 
   return {
@@ -48,8 +48,10 @@ export function createStatusBar(stage: Stage): StatusBar | null {
         const { content, top, bottom } = getComputedStyle(element, '::before');
         if (content === 'none') return [];
         const { top: start, height } = box(element);
-        const strength = Number(getComputedStyle(element).getPropertyValue('--veil')) || 0.56;
-        return [{ top: start + parseFloat(top), bottom: start + height - parseFloat(bottom), strength }];
+        const style = getComputedStyle(element);
+        const strength = Number(style.getPropertyValue('--veil')) || 0.56;
+        const colour = style.getPropertyValue('--shade').trim().split(/\s+/).map(Number);
+        return [{ top: start + parseFloat(top), bottom: start + height - parseFloat(bottom), strength, colour }];
       });
     },
     update() {
@@ -60,8 +62,8 @@ export function createStatusBar(stage: Stage): StatusBar | null {
       // What went past the edges while scrolling may have left its mark: Safari looks again once it is over.
       const over = moved > 0 && now - moved > 300;
       if (over) moved = 0;
-      const dark = hidden();
-      const wanted = sky.map((level, i) => Math.round(level + (NIGHT[i]! - level) * dark)) as unknown as Colour;
+      const { colour, much } = hidden();
+      const wanted = sky.map((level, i) => Math.round(level + (colour[i]! - level) * much)) as unknown as Colour;
       if (line && !over && wanted.every((level, i) => Math.abs(level - seen[i]!) < 2)) return;
       seen = wanted;
       // Safari reads the colour of a line only once: a new colour takes a new line.
@@ -71,6 +73,10 @@ export function createStatusBar(stage: Stage): StatusBar | null {
       if (line) line.replaceWith(fresh);
       else document.body.append(fresh);
       line = fresh;
+    },
+    clear() {
+      line?.remove();
+      document.documentElement.style.removeProperty('background-color');
     },
   };
 }

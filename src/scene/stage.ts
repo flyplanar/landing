@@ -35,14 +35,13 @@ export interface Stage {
 export function createStage(canvas: HTMLCanvasElement, modest: boolean, onLost: () => void): Stage | null {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: true, depth: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true });
   if (!gl) return null;
-  canvas.addEventListener('webglcontextlost', (event) => {
-    event.preventDefault();
-    onLost();
-  });
+  canvas.addEventListener('webglcontextlost', onLost);
 
   const landscape = createLandscape(gl, modest ? 'low' : 'high');
   const cabin: Cabin = createCabin(gl);
   const night: Veil = createVeil(gl);
+  let planet: Globe | null = null;
+  /** The same one, once its maps are there. */
   let globe: Globe | null = null;
   let asked = false;
 
@@ -51,6 +50,10 @@ export function createStage(canvas: HTMLCanvasElement, modest: boolean, onLost: 
   let slow = 0;
   let quick = 0;
   let raises = 0;
+  /** Milliseconds between frames lately, and at the last cut in resolution. */
+  let usual = 0;
+  let before = 0;
+  let useless = 0;
 
   let reader: TopReader | null = null;
   let read = 0;
@@ -62,12 +65,13 @@ export function createStage(canvas: HTMLCanvasElement, modest: boolean, onLost: 
     prepareGlobe() {
       if (asked) return;
       asked = true;
-      const next = createGlobe(gl);
-      next.ready.then(() => { globe = next; }, () => setTimeout(() => { asked = false; }, 5000));
+      const next = (planet ??= createGlobe(gl));
+      next.load().then(() => { globe = next; }, () => setTimeout(() => { asked = false; }, 5000));
     },
     draw({ shot, cabin: frame, routes, flown, veil }, time) {
       fit();
       const [w, h] = [canvas.width, canvas.height];
+      gl.viewport(0, 0, w, h);
       const scaled = frame && { ...frame, x: frame.x * ratio, y: frame.y * ratio, half: frame.half * ratio };
       const hidden = shot.globe.fade >= 1 && globe !== null;
       const through = frame?.through ?? 1;
@@ -98,12 +102,17 @@ export function createStage(canvas: HTMLCanvasElement, modest: boolean, onLost: 
       return away > 0 ? { x: ((x + 1) / 2) * stage.width, y: ((1 - y) / 2) * stage.height } : null;
     },
     pace(milliseconds) {
+      usual += (milliseconds - usual) * 0.1;
       // Three quarters of a second of slow frames before trading sharpness for smoothness.
       if (milliseconds > 24) slow += milliseconds;
       else slow = Math.max(0, slow - milliseconds * 0.5);
       quick = milliseconds < 18 ? quick + milliseconds : 0;
-      if (slow > 750 && scale > 0.45) {
-        scale = Math.max(0.45, scale * 0.82);
+      if (quick > 300) before = useless = 0;
+      if (slow > 750 && scale > 0.45 && useless < 2) {
+        useless = before > 0 && usual > before * 0.9 ? useless + 1 : 0;
+        before = usual;
+        // Two cuts that changed nothing: the device holds its frame rate to save power, and can draw everything.
+        scale = useless === 2 ? 1 : Math.max(0.45, scale * 0.82);
         slow = quick = 0;
       } else if (quick > 8000 && scale < 1 && raises < 2) {
         scale = Math.min(1, scale * 1.2);

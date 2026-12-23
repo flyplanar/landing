@@ -14,6 +14,7 @@ export interface Blind {
   cabin(): CabinView | null;
   /** The view seen from the seat: its middle is the middle of the window. */
   compose(shot: Shot): Shot;
+  clear(): void;
 }
 
 export function createBlind(hero: HTMLElement): Blind {
@@ -73,7 +74,7 @@ export function createBlind(hero: HTMLElement): Blind {
     measure() {
       const pin = glass.offsetParent as HTMLElement;
       const above = parseFloat(getComputedStyle(pin).top) || 0;
-      seat = { x: glass.offsetLeft + glass.offsetWidth / 2, y: above + glass.offsetTop + glass.offsetHeight / 2, half: glass.offsetWidth / 2 };
+      seat = { x: glass.offsetLeft + glass.offsetWidth / 2, y: above + glass.offsetTop + glass.offsetHeight / 2, half: Math.max(1, glass.offsetWidth / 2) };
       travel = Math.max(1, hero.offsetHeight - pin.offsetHeight);
     },
     lift: () => move(UP),
@@ -104,5 +105,6 @@ export function createBlind(hero: HTMLElement): Blind {
       const [a, b] = shot.camera.shift;
       return { ...shot, camera: { ...shot.camera, shift: [a + (x / screen.width) * 2 - 1, b + 1 - (y / screen.height) * 2] } };
     },
+    clear: () => hero.style.removeProperty('--through'),
   };
 }
