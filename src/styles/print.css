@@ -1,0 +1,25 @@
+/* The page on paper: dark words on white, each screen beside the words that speak of it. What moves or reacts stays out. */
+.island, .scene, .skip, .language, .window, .marks, .turn, .drag, .status, .try, .flaps, .far, .counts, .next fieldset, .next .result { display: none !important; }
+html, body, footer, .action { background: none !important; }
+body { font-size: 11pt !important; }
+* { color: #111 !important; text-shadow: none !important; }
+h1 { font-size: 26pt !important; }
+h2, #survol .aside { font-size: 18pt !important; }
+h2 { break-after: avoid; }
+
+main section, main .group, main .pin, main .words { display: block !important; width: auto !important; height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; visibility: visible !important; text-align: left !important; justify-items: normal !important; }
+main section, footer { padding: 0.7cm 0 0 !important; }
+header, .pin, .pitch, .caption, .aside { position: static !important; padding-inline: 0 !important; opacity: 1 !important; transform: none !important; }
+.group::before, .words::before { content: none !important; }
+.actions { justify-content: start !important; }
+.action { padding: 0 !important; }
+
+main .leg { display: grid !important; grid-template-columns: 1fr 4cm !important; gap: 1cm; break-inside: avoid; }
+.leg .words { grid-area: 1 / 1 !important; }
+.leg .slot { display: block !important; grid-area: 1 / 2 !important; padding: 0 !important; }
+.leg .phone { --phone: 8cm; position: relative !important; top: 0 !important; opacity: 1 !important; visibility: visible !important; box-shadow: none !important; }
+
+/* The words that the board and the counters stand for, and the credits without a click. */
+.board { min-height: 0 !important; }
+.board .unseen, .logbook .unseen { position: static !important; width: auto !important; height: auto !important; clip-path: none !important; white-space: normal !important; }
+details::details-content { content-visibility: visible !important; block-size: auto !important; }
