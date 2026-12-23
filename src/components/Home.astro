@@ -362,6 +362,11 @@ const released = Object.values(STORES).some(Boolean);
     .trust p:first-child { margin-top: 0.3em; }
   }
 
+  /* A low window: the totals of the logbook stay whole. */
+  @media (max-height: 30rem) and (min-width: 40rem) and (orientation: landscape) {
+    .logbook h2 { font-size: 2.1rem; }
+    .logbook .words { padding-top: 2rem; }
+  }
   /* A phone held sideways. */
   @media (max-height: 27rem) and (orientation: landscape) {
     h2 { font-size: 2.1rem; }
