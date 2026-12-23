@@ -72,6 +72,9 @@ export interface Landscape {
   ready: Promise<void>;
   resize(width: number, height: number): void;
   draw(camera: Camera, look: Look, time: number, scissor?: readonly [number, number, number, number]): void;
+  /** Lens and axes of the last camera, for what is drawn over the landscape. */
+  lens(): readonly number[];
+  view(): Float32Array;
   /** Screen position, from -1 to 1, of a place seen by the last camera; z is its distance (km), negative when behind. */
   project(along: number, heightKm: number, left: number): Vec3;
   destroy(): void;
@@ -224,6 +227,8 @@ export function createLandscape(gl: WebGL2RenderingContext, detail: 'high' | 'lo
       gl.bindVertexArray(empty);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
+    lens: () => lens,
+    view: () => basis,
     project(along, heightKm, left) {
       const dx = along - eye[0];
       const p: Vec3 = [dx, heightKm * GAIN - (dx * dx + left * left) / (2 * EARTH_KM) - eye[1], left - eye[2]];
