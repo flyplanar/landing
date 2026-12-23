@@ -27,6 +27,6 @@ export const TOWNS: readonly Town[] = [
 export const COAST: readonly Town[] = [
   { name: same('Monaco'), along: 694.8, left: 18, heightKm: 0.03 },
   { name: same('Menton'), along: 694.2, left: 27, heightKm: 0.02 },
-  { name: same('Ventimiglia'), along: 697, left: 35, heightKm: 0.01 },
+  { name: { fr: 'Vintimille', en: 'Ventimiglia' }, along: 697, left: 35, heightKm: 0.01 },
   { name: same('Sanremo'), along: 700.9, left: 48, heightKm: 0.02 },
 ];
