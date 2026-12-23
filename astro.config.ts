@@ -11,10 +11,12 @@ export default defineConfig({
   // The site has no code samples, and their colours would need inline styles.
   markdown: { syntaxHighlight: false },
   integrations: [serviceWorker()],
+  // The oldest browsers that get the styles as they are written; without this, the build uses a newer syntax.
+  vite: { build: { cssTarget: ['safari16', 'ios16', 'chrome111', 'firefox114'] } },
   // Written in each page with the fingerprints of its scripts and styles. Not active in development.
   security: {
     csp: {
-      directives: ["default-src 'self'", "img-src 'self' data: blob:", "media-src 'self' blob:", "object-src 'none'", "base-uri 'none'", "form-action 'none'"],
+      directives: ["default-src 'self'", "media-src 'self' blob:", "object-src 'none'", "base-uri 'none'", "form-action 'none'"],
     },
   },
   fonts: [
