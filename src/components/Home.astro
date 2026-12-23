@@ -239,14 +239,14 @@ const released = Object.values(STORES).some(Boolean);
   .pitch p { max-width: 27em; margin-top: 1em; }
   /* Someone who comes back up with the keyboard sees what they are about to press. */
   .pitch:has(:focus-visible) { opacity: 1; transform: none; }
+  /* Its button is no longer in sight: a tap on the landscape is not for it. */
+  .pitch:global(.past) { pointer-events: none; }
 
   /* Words stand on the landscape itself: the night comes in from their side to keep them readable. */
   .group, .wide, .next, .trust { --shade: 6 13 34; position: relative; isolation: isolate; }
   .group::before, .leg .words::before, .next .words::before { content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none; }
   .group::before { content: none; }
   .leg .words, .next .words { position: relative; isolation: isolate; }
-  /* Its button is no longer in sight: a tap on the landscape is not for it. */
-  .pitch:global(.past) { pointer-events: none; }
   .leg .words::before, .next .words::before { inset: 11svh 0 -7rem; background: rgb(var(--shade) / var(--veil, 0.56)); mask-image: linear-gradient(transparent, rgb(0 0 0 / 0.16) 4svh, rgb(0 0 0 / 0.5) 8svh, rgb(0 0 0 / 0.84) 12svh, #000 16svh, #000 calc(100% - 9rem), rgb(0 0 0 / 0.5) calc(100% - 4.5rem), transparent); }
   .next .words::before { top: 0; }
 
