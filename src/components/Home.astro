@@ -23,7 +23,6 @@ const first = flightKm(['CDG', DESTINATIONS[0]!]);
 const result = fill(t.next.result, { km: whole.format(first), laps: whole.format((first / EARTH_LAP_KM) * 100), ns: whole.format(extraNanoseconds(first)) });
 /** A sentence with a figure that the page keeps up to date. */
 const around = (sentence: string) => sentence.split('{part}') as [string, string];
-const [flightsBefore, flightsAfter] = around(t.logbook.flights);
 const [lapsBefore, lapsAfter] = around(t.logbook.laps);
 const [moonBefore, moonAfter] = around(t.logbook.moon);
 const released = Object.values(STORES).some(Boolean);
@@ -121,7 +120,7 @@ const released = Object.values(STORES).some(Boolean);
         <div class="words">
           <h2 id="carnet-title">{t.logbook.title}</h2>
           <p>{t.logbook.body}</p>
-          <p class="far"><span class="data"><span data-km>{whole.format(total)}</span> km</span>{' '}<span class="flights">{flightsBefore}<span data-flights>{LOGBOOK.length}</span>{flightsAfter}</span></p>
+          <p class="far"><span class="data"><span data-km>{whole.format(total)}</span> km</span>{' '}<span class="flights" data-flights data-one={t.logbook.flight} data-other={t.logbook.flights}>{fill(t.logbook.flights, { part: String(LOGBOOK.length) })}</span></p>
           <ul class="counts">
             <li>{lapsBefore}<span data-laps>{whole.format((total / EARTH_LAP_KM) * 100)}</span>{lapsAfter}</li>
             <li>{moonBefore}<span data-moon>{whole.format((total / MOON_KM) * 100)}</span>{moonAfter}</li>
@@ -178,7 +177,7 @@ const released = Object.values(STORES).some(Boolean);
         <ul>
           <li><a href={LINKS.app}>{t.trust.app}</a></li>
           <li><a href={LINKS.server}>{t.trust.serverLink}</a></li>
-          <li><a href={LINKS.privacy}>{t.trust.privacy}</a></li>
+          <li><a href={LINKS.privacy[locale]}>{t.trust.privacy}</a></li>
         </ul>
       </div>
     </section>

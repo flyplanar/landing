@@ -3,12 +3,12 @@ import { LINKS } from '../config';
 import type { Copy } from '../i18n';
 
 interface Props { t: Copy }
-const { footer } = Astro.props.t;
+const { footer, locale } = Astro.props.t;
 ---
 <footer data-shots="risen">
   <ul class="links">
-    <li><a href={LINKS.support}>{footer.support}</a></li>
-    <li><a href={LINKS.privacy}>{footer.privacy}</a></li>
+    <li><a href={LINKS.support[locale]}>{footer.support}</a></li>
+    <li><a href={LINKS.privacy[locale]}>{footer.privacy}</a></li>
     <li><Fragment set:html="<!--email_off-->" /><a href={`mailto:${LINKS.email}`}>{footer.contact}</a><Fragment set:html="<!--/email_off-->" /></li>
     <li><a href={LINKS.app}>GitHub</a></li>
     <li><a href={LINKS.publisher}>{footer.publisher}</a></li>
@@ -17,7 +17,7 @@ const { footer } = Astro.props.t;
   <p>{footer.captures}</p>
   <details>
     <summary>{footer.creditsTitle}</summary>
-    <ul>{footer.credits.map((credit) => <li>{credit}</li>)}</ul>
+    <ul>{footer.credits.map((credit) => <li set:html={credit} />)}</ul>
   </details>
 </footer>
 
@@ -25,7 +25,7 @@ const { footer } = Astro.props.t;
   /* The sun stays in sight above the last words. */
   footer { --sky: max(9rem, 26svh); position: relative; padding: var(--sky) var(--edge) calc(2.5rem + env(safe-area-inset-bottom)); background: linear-gradient(transparent 3rem, rgb(4 8 20 / 0.86) calc(var(--sky) - 1rem)); font-size: 0.95rem; }
   .links { display: flex; flex-wrap: wrap; gap: 0 1.8rem; font-weight: 600; }
-  a, summary { display: inline-block; padding-block: 0.7rem; }
+  .links a, summary { display: inline-block; padding-block: 0.7rem; }
   p, details { max-width: 62em; margin-top: 1rem; color: rgb(255 255 255 / 0.72); }
   summary { cursor: pointer; }
   details li { margin-top: 0.45rem; }

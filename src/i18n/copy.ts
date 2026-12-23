@@ -24,14 +24,14 @@ export interface Copy {
   cockpit: Block & { screen: string };
   lock: Block & { screen: string };
   arrival: Block;
-  logbook: Block & { flights: string; laps: string; moon: string; drag: string };
+  logbook: Block & { flight: string; flights: string; laps: string; moon: string; drag: string };
   own: Block & { imports: string; screen: string };
   fun: Block & { screen: string };
   next: Block & { from: string; result: string; places: Readonly<Record<Destination, string>> };
   friends: Block & { screen: string };
   trust: Block & { server: string; app: string; serverLink: string; privacy: string };
   boarding: Block & { appStore: string; testFlight: string; googlePlay: string; openTitle: string; openBody: string };
-  footer: { support: string; privacy: string; contact: string; publisher: string; notice: string; captures: string; creditsTitle: string; credits: readonly string[] };
+  footer: { support: string; privacy: string; contact: string; publisher: string; notice: string; captures: string; creditsTitle: string; /** With links, in HTML. */ credits: readonly string[] };
   lost: Block & { back: string };
 }
 
