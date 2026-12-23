@@ -41,6 +41,7 @@ Then add `flyplanar.app` in **Custom domains**. Cloudflare can also add its own 
 
 - **The app is out.** Paste the links of the stores in `src/config.ts`. The page then shows download buttons.
 - **The words.** `src/i18n/fr.ts` and `src/i18n/en.ts`. TypeScript complains if a sentence is missing in one language.
+- **The publisher and the host.** French law wants a site to name them: they are in the first line of `credits`, in both files. Change it if the site moves away from Cloudflare.
 - **The flight.** `src/scene/shots.ts` holds every camera position, light and globe, by name. A section picks its shots with `data-shots`, and the scroll goes from one to the next.
 - **The logbook flights.** `src/data/flights.ts`.
 
@@ -51,7 +52,8 @@ The scene is WebGL 2, without a library.
 - **Relief.** Three bands of terrain unrolled along the great circle between the two airports, from 5 to 372 km to the left of the aircraft, with heights stretched as on a relief map.
 - **Sky.** Clouds are marched through in the shader. The light goes from sunrise to night on the way.
 - **Pace.** The scene lowers its resolution when a device cannot keep up, and draws half as often when nobody has touched the page for a while.
-- **Without WebGL or JavaScript**, stills of the same flight take its place.
+- **Without WebGL or JavaScript**, or when the script does not arrive, stills of the same flight take its place.
+- **On paper**, the page takes five sheets, with dark words and every screen beside its text.
 - **With reduced motion**, clips do not play on their own and the camera no longer drifts.
 - **Offline**, the page opens in airplane mode after a first visit, like the app. `integrations/service-worker.ts` lists what it keeps.
 
