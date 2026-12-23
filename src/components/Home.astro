@@ -212,7 +212,6 @@ const released = Object.values(STORES).some(Boolean);
     :global(.flying) .pin > :global(:not(.turn:not(.near))) { visibility: visible; }
   }
   main { position: relative; }
-  [id] { scroll-margin-top: 0; }
 
   /* The first screen is the inside of the cabin; scrolling goes through the window. */
   .hero { --through: 0; height: 230svh; }
@@ -232,6 +231,8 @@ const released = Object.values(STORES).some(Boolean);
   .pitch h1 { --column: calc(100vw - 2 * var(--edge)); font-size: min(clamp(2.6rem, min(1.35rem + 7vw, 17svh), 7.25rem), var(--column) / 5.8); }
   .pitch h1:lang(en) { font-size: min(clamp(2.4rem, min(1.35rem + 7vw, 17svh), 7.25rem), var(--column) / 6.65); }
   .pitch p { max-width: 27em; margin-top: 1em; }
+  /* Someone who comes back up with the keyboard sees what they are about to press. */
+  .pitch:has(:focus-visible) { opacity: 1; transform: none; }
 
   /* Words stand on the landscape itself: the night comes in from their side to keep them readable. */
   .group, .wide, .next, .trust { --shade: 6 13 34; position: relative; isolation: isolate; }
@@ -265,15 +266,18 @@ const released = Object.values(STORES).some(Boolean);
   .landing { height: 260svh; }
 
   .logbook { height: 260svh; }
+  /* The link of the menu arrives once the flights are drawn. */
+  :global(.flying) #carnet { scroll-margin-top: -155svh; }
   .logbook .words, .next .words { padding: 5.4rem var(--edge) 0; }
   .logbook .words { position: relative; pointer-events: none; }
-  .turn { position: absolute; inset: 0; cursor: grab; touch-action: pan-y; }
+  .turn { position: absolute; inset: 0; cursor: grab; touch-action: pan-y pinch-zoom; }
   .turn:global(.held) { cursor: grabbing; }
   .far { margin-top: 0.75rem; color: #fff; font-size: clamp(2.1rem, 1.4rem + 2.6vw, 3.9rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
   .far .data { display: inline-block; }
   .flights { font-size: clamp(1.25rem, 1rem + 1vw, 1.9rem); letter-spacing: 0; white-space: nowrap; }
   .counts { color: var(--soft); }
-  .drag { position: absolute; inset: auto var(--edge) max(1.1rem, env(safe-area-inset-bottom)); max-width: none; font-size: 0.92em; text-align: center; text-shadow: 0 0 0.6rem var(--night), 0 0 0.2rem var(--night); pointer-events: none; }
+  .drag { position: absolute; inset: auto var(--edge) max(1.1rem, env(safe-area-inset-bottom)); max-width: none; font-size: 0.92em; text-align: center; text-shadow: 0 0 0.6rem var(--night), 0 0 0.2rem var(--night); opacity: 0; transition: opacity 0.4s; pointer-events: none; }
+  .turn:global(.near) ~ .drag { opacity: 1; }
   .next { min-height: 130svh; }
 
   fieldset { display: flex; flex-wrap: wrap; gap: 0.55rem; margin: 1.6rem 0 0; padding: 0; border: 0; max-width: 34rem; }
@@ -295,7 +299,8 @@ const released = Object.values(STORES).some(Boolean);
   .boarding p { max-width: 28em; }
   .boarding :global(.actions) { justify-content: center; }
 
-  @media (min-width: 56rem), (min-width: 40rem) and (orientation: landscape) {
+  /* Two columns, on the same screens as the framing of the camera (src/scene/shots.ts). */
+  @media (min-width: 40rem) and (orientation: landscape) {
     .hero .pin { display: block; }
     .pitch { position: absolute; inset: 0 auto 0 var(--edge); display: grid; align-content: center; width: min(46vw, 44rem); padding: 3rem 0 0; }
     .pitch h1, .pitch h1:lang(en) { --column: min(46vw, 44rem); }
@@ -317,29 +322,41 @@ const released = Object.values(STORES).some(Boolean);
     .leg :global(.phone) { position: sticky; top: calc((100svh - var(--phone)) / 2); opacity: 0; visibility: hidden; transition: opacity 0.5s, visibility 0s 0.5s; }
     .leg :global(.slot.on .phone) { opacity: 1; visibility: visible; transition: opacity 0.5s, visibility 0s; }
 
+    /* In the calm of the sky: the summits it talks about stay whole. */
+    #survol .aside { inset: clamp(4.6rem, 11svh, 6.4rem) var(--edge) auto; max-width: 24em; margin: 0; text-shadow: 0 0 2.4rem rgb(14 42 104 / 0.85), 0 0 0.6rem rgb(14 42 104 / 0.5); }
+
     .logbook .words, .next .words { display: grid; align-content: center; width: min(41vw, 37rem); min-height: 100svh; padding: 3rem 0 0; margin-left: var(--edge); }
     .logbook .words { min-height: 100%; }
     .far { margin-top: 1.6rem; }
     .counts { margin-top: 0.3rem; }
-    /* In the calm of the sky: the summits it talks about stay whole. */
-    #survol .aside { inset: clamp(4.6rem, 11svh, 6.4rem) var(--edge) auto; max-width: 24em; margin: 0; text-shadow: 0 0 2.4rem rgb(14 42 104 / 0.85), 0 0 0.6rem rgb(14 42 104 / 0.5); }
-
     .turn { left: 40%; }
-    .drag { inset: auto max(6vw, 2rem) 2rem auto; }
+    .drag { inset: auto auto 2rem calc(50% + 33svh); translate: -50%; white-space: nowrap; }
     .trust { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 5vw; align-items: start; }
     .trust p:first-child { margin-top: 0.3em; }
   }
 
   /* A phone held sideways. */
   @media (max-height: 27rem) and (orientation: landscape) {
-    .pitch h1, .pitch h1:lang(en) { font-size: max(2.4rem, 14svh); }
     h2 { font-size: 2.1rem; }
     p { margin-top: 0.6em; font-size: 0.95rem; line-height: 1.4; }
     .far { margin-top: 0.5rem; font-size: 1.9rem; }
     .flights { font-size: 1.1rem; }
     .counts { margin-top: 0; font-size: 0.95rem; line-height: 1.4; }
     .boarding .pin { justify-items: start; align-content: center; width: 52%; padding-block: 2.75rem 0; text-align: left; }
-    .pitch :global(.actions) { gap: 0.4rem 1.2rem; margin-top: 0.9rem; font-size: 0.95rem; }
+  }
+  @media (max-height: 27rem) and (min-width: 40rem) and (orientation: landscape) {
+    .pitch { width: 50vw; padding-top: 3.2rem; }
+    .pitch h1, .pitch h1:lang(en) { font-size: clamp(1.9rem, min(12.5svh, 5.6vw), 3.4rem); }
+    .pitch p { max-width: 30em; margin-top: 0.5em; font-size: clamp(0.88rem, 4.2svh, 0.95rem); }
+    .pitch :global(.actions) { gap: 0.3rem 1.2rem; margin-top: 0.7rem; font-size: 0.95rem; }
+  }
+
+  /* Zoomed in three times or more, words no longer fit in one screen: nothing is pinned, nothing is cut. */
+  @media (max-height: 20rem) and (max-width: 39.99rem) {
+    .drag { display: none; }
+    .hero, .logbook, .boarding { height: auto; }
+    .hero .pin, .logbook .pin, .boarding .pin { position: relative; top: 0; height: auto; min-height: 100svh; overflow: visible; }
+    .pitch { opacity: 1; transform: none; }
   }
 
   @media (prefers-reduced-motion: reduce) {

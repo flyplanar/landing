@@ -16,11 +16,13 @@ const still = stills[`../assets/screens/${locale}/${screen}.webp`];
 const film = clip && clips[`../assets/clips/${locale}/${clip}.mp4`];
 if (!still) throw new Error(`No capture called ${screen} in ${locale}`);
 if (clip && !film) throw new Error(`No clip called ${clip} in ${locale}`);
+/** Width of the screen, which follows --phone (global.css). Not in rem: here they ignore the size of the page's letters. */
+const sizes = 'min(34.3vh, clamp(310px, min(16.2vw, 28.7vh), 465px))';
 ---
 <div class="slot" data-phone>
   <div class="phone">
     <div class="screen">
-      <Picture src={still.default} alt={alt} formats={['avif']} fallbackFormat="webp" widths={[320, 480, 640, 820]} sizes="(min-width: 56rem) 20rem, 17rem" quality={62} loading="lazy" decoding="async" />
+      <Picture src={still.default} alt={alt} formats={['avif']} fallbackFormat="webp" widths={[320, 480, 640, 820]} sizes={sizes} quality={62} loading="lazy" decoding="async" />
       {film && <video data-clip={film} muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1" />}
     </div>
   </div>

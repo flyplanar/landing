@@ -39,6 +39,11 @@ const { menu } = Astro.props.t;
   :global(html:not(.scripted)) .island { display: none; }
   .island:global(.open) { width: min(21rem, calc(100vw - 1.5rem)); height: 25.4rem; border-radius: 2rem; transition-duration: 0.6s, 0.6s, 0.3s, 0.3s; }
 
+  /* A phone held sideways: the menu is taller than the screen, and scrolls. */
+  @media (max-height: 27rem) {
+    .island:global(.open) { max-height: calc(100dvh - 1.4rem - env(safe-area-inset-top)); overflow-y: auto; }
+  }
+
   button {
     display: flex;
     align-items: center;

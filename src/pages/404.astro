@@ -9,7 +9,7 @@ const { fr, en } = copy;
 ---
 <Base t={fr} title={`${fr.lost.title} – Planar`} hidden>
   <main>
-    <Picture src={closed} alt="" formats={['avif']} fallbackFormat="webp" widths={[300, 600, 940]} sizes="(min-width: 56rem) 26rem, 60vw" loading="eager" />
+    <Picture src={closed} alt="" formats={['avif']} fallbackFormat="webp" widths={[300, 600, 940]} sizes="(min-width: 56rem) min(30vw, 62vh), min(60vw, 34vh)" loading="eager" />
     <div>
       {[fr, en].map((t) => (
         <section lang={t.locale}>
