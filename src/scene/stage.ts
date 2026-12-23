@@ -3,6 +3,8 @@ import { createCabin, WINDOW_RATIO, FRAME, type Cabin, type CabinView } from './
 import { createGlobe, type Globe, type Route } from './globe.ts';
 import { createLandscape, direction } from './landscape.ts';
 import type { Shot } from './shots.ts';
+import { createTopReader, type Colour, type TopReader } from './top.ts';
+import { createVeil, type Veil } from './veil.ts';
 
 export interface Picture {
   shot: Shot;
@@ -10,6 +12,8 @@ export interface Picture {
   cabin: CabinView | null;
   routes: readonly Route[];
   flown: readonly number[];
+  /** How dark it gets behind the words that stand on the landscape, from 0 to 1. */
+  veil: number;
 }
 
 export interface Stage {
@@ -22,6 +26,8 @@ export interface Stage {
   draw(picture: Picture, time: number): void;
   /** Where a place of the landscape is on the screen, in CSS pixels, or null when it is behind. */
   locate(along: number, heightKm: number, left: number): { x: number; y: number } | null;
+  /** Now and then, the average colour of the top of the screen. */
+  sky(): Colour | null;
   /** Told how long each frame took, lowers or raises the resolution. */
   pace(milliseconds: number): void;
 }
@@ -36,6 +42,7 @@ export function createStage(canvas: HTMLCanvasElement, modest: boolean, onLost: 
 
   const landscape = createLandscape(gl, modest ? 'low' : 'high');
   const cabin: Cabin = createCabin(gl);
+  const night: Veil = createVeil(gl);
   let globe: Globe | null = null;
   let asked = false;
 
@@ -44,6 +51,9 @@ export function createStage(canvas: HTMLCanvasElement, modest: boolean, onLost: 
   let slow = 0;
   let quick = 0;
   let raises = 0;
+
+  let reader: TopReader | null = null;
+  let read = 0;
 
   const stage: Stage = {
     ready: landscape.ready,
@@ -55,7 +65,7 @@ export function createStage(canvas: HTMLCanvasElement, modest: boolean, onLost: 
       const next = createGlobe(gl);
       next.ready.then(() => { globe = next; }, () => setTimeout(() => { asked = false; }, 5000));
     },
-    draw({ shot, cabin: frame, routes, flown }, time) {
+    draw({ shot, cabin: frame, routes, flown, veil }, time) {
       fit();
       const [w, h] = [canvas.width, canvas.height];
       const scaled = frame && { ...frame, x: frame.x * ratio, y: frame.y * ratio, half: frame.half * ratio };
@@ -65,12 +75,23 @@ export function createStage(canvas: HTMLCanvasElement, modest: boolean, onLost: 
       if (!hidden) landscape.draw(shot.camera, shot.look, time, scaled && through < 1 ? around(scaled, w, h) : undefined);
       else landscape.look(shot.camera);
       gl.disable(gl.SCISSOR_TEST);
+      if (veil > 0 && !hidden) night.draw(veil, { width: w, height: h });
       if (scaled && through < 1) {
         const [sx, sy, sz] = landscape.towards(direction(shot.look.sun));
         const seen = sz > 0 && shot.look.sun[1] > -4;
         cabin.draw(scaled, shot.look, { width: w, height: h }, seen ? [sx, sy] : null);
       }
       if (globe && shot.globe.fade > 0) globe.draw({ ...shot.globe, routes, flown }, { width: w, height: h, ratio, lens: landscape.lens(), view: landscape.view() }, time);
+
+      const now = performance.now();
+      if (reader && now - read > 90) {
+        read = now;
+        reader.ask(w, h);
+      }
+    },
+    sky() {
+      reader ??= createTopReader(gl);
+      return reader.answer();
     },
     locate(along, heightKm, left) {
       const [x, y, away] = landscape.project(along, heightKm, left);
@@ -94,6 +115,9 @@ export function createStage(canvas: HTMLCanvasElement, modest: boolean, onLost: 
 
   /** Matches the drawing buffer to the canvas. Changing its size erases it, so this comes right before drawing. */
   function fit() {
+    // Held sideways, Safari sometimes keeps the width it had before the page took the whole screen.
+    const full = document.documentElement.clientWidth;
+    if (canvas.clientWidth !== full) canvas.style.width = `${full}px`;
     const w = canvas.clientWidth || innerWidth;
     const h = canvas.clientHeight || innerHeight;
     const budget = modest ? 1.5e6 : 2.3e6;

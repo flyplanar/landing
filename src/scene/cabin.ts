@@ -46,6 +46,7 @@ export function createCabin(gl: WebGL2RenderingContext): Cabin {
         u_from: from,
         u_blur: view.through * view.through * 0.05,
         u_glow: 1,
+        u_ceiling: screen.height,
       });
       gl.bindVertexArray(empty);
       gl.drawArrays(gl.TRIANGLES, 0, 3);

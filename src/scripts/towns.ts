@@ -16,14 +16,23 @@ interface Mark {
 const ROW = 2.875;
 const BESIDE = 1.9;
 
-export function createTowns(section: HTMLElement): { measure(): void; update(frame: Frame): void } {
+export interface Towns {
+  measure(): void;
+  /** Returns how dark the picture must be behind the words of the section, from 0 to 1. */
+  update(frame: Frame): number;
+}
+
+export function createTowns(section: HTMLElement): Towns {
   const marks: Mark[] = [...section.querySelectorAll<HTMLElement>('[data-town]')].map((element) => {
     const [along = 0, left = 0, height = 0] = (element.dataset.town ?? '').split(',').map(Number);
     return { element, along, left, height, row: 0, shown: 0, width: 0 };
   });
   const caption = section.querySelector<HTMLElement>('[data-caption]');
+  const list = section.querySelector<HTMLElement>('.marks')!;
   let place = { top: 0, height: 1 };
   let rem = 16;
+  /** From the top of the screen to the top of the pinned part. */
+  let above = 0;
   /** The corner that the text keeps for itself. */
   let text = { right: 0, top: 0 };
 
@@ -32,12 +41,15 @@ export function createTowns(section: HTMLElement): { measure(): void; update(fra
       place = box(section);
       rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
       for (const mark of marks) mark.width = (mark.element.firstElementChild as HTMLElement).offsetWidth;
-      if (caption) text = { right: caption.offsetLeft + caption.offsetWidth, top: caption.offsetTop };
+      above = parseFloat(getComputedStyle(list.offsetParent!).top) || 0;
+      if (caption) text = { right: caption.offsetLeft + caption.offsetWidth, top: caption.offsetTop + above };
     },
     update({ y, height, stage, elapsed, still }) {
-      section.style.setProperty('--passed', clamp((y - place.top) / Math.max(1, place.height - height)).toFixed(3));
+      const passed = clamp((y - place.top) / Math.max(1, place.height - height));
+      section.style.setProperty('--passed', passed.toFixed(3));
+      const veil = clamp((y - place.top) / height + 1) * clamp((0.82 - passed) * 8);
       const inside = y > place.top - height * 0.35 && y < place.top + place.height - height * 0.7;
-      if (!inside && marks.every((mark) => mark.shown === 0)) return;
+      if (!inside && marks.every((mark) => mark.shown === 0)) return veil;
       const ceiling = clamp(height * 0.2, 6.5 * rem, 11.9 * rem);
       /** A town too close to its name would have no line. */
       const shortest = clamp(height * 0.1, 26, 70);
@@ -61,12 +73,13 @@ export function createTowns(section: HTMLElement): { measure(): void; update(fra
         const length = Math.max(0, at.y - top);
         style.visibility = 'visible';
         style.opacity = String(clamp(mark.shown * 1.6 - 0.6));
-        style.transform = `translate3d(${at.x.toFixed(1)}px, ${top.toFixed(1)}px, 0)`;
+        style.transform = `translate3d(${at.x.toFixed(1)}px, ${(top - above).toFixed(1)}px, 0)`;
         style.setProperty('--line', (length * mark.shown).toFixed(1));
         style.setProperty('--rest', (length * (1 - mark.shown)).toFixed(1));
         // The line is 100 pixels tall before it is stretched.
         style.setProperty('--tall', ((length * mark.shown + BESIDE * rem) / 100).toFixed(3));
       });
+      return veil;
     },
   };
 }

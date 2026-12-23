@@ -200,18 +200,26 @@ const released = Object.values(STORES).some(Boolean);
 </script>
 
 <style>
-  .skip { position: fixed; z-index: 30; top: 0.75rem; left: 0.75rem; padding: 0.7rem 1.1rem; border-radius: 99rem; background: #fff; color: #10182c; font-weight: 650; transform: translateY(-5rem); }
-  .skip:focus-visible { transform: none; border-radius: 99rem; }
+  .skip { position: fixed; z-index: 30; top: 0.75rem; left: 0.75rem; padding: 0.7rem 1.1rem; border-radius: 99rem; background: #fff; color: #10182c; font-weight: 650; opacity: 0; pointer-events: none; }
+  .skip:focus-visible { border-radius: 99rem; opacity: 1; pointer-events: auto; }
 
-  .scene { position: fixed; z-index: -1; inset: 0; width: 100%; height: 100lvh; }
+  .scene { position: fixed; z-index: -1; inset: 0; width: 100%; height: 100lvh; visibility: hidden; }
+  :global(.flying) .scene { visibility: visible; }
+  @supports (-webkit-touch-callout: none) {
+    /* On iPhone, down to the edge of the screen, behind the bar of Safari. */
+    @media (orientation: portrait) { .scene { height: calc(100lvh + 64px); } }
+    /* Safari takes a pinned box that it finds at the bottom of the screen for a toolbar, and hides the picture there. */
+    :global(.flying) .pin { visibility: hidden; }
+    :global(.flying) .pin > :global(:not(.turn:not(.near))) { visibility: visible; }
+  }
   main { position: relative; }
   [id] { scroll-margin-top: 0; }
 
   /* The first screen is the inside of the cabin; scrolling goes through the window. */
   .hero { --through: 0; height: 230svh; }
-  .pin { position: sticky; top: 0; height: 100svh; overflow: clip; }
+  .pin { --gap: 8px; position: sticky; top: var(--gap); height: calc(100svh - 2 * var(--gap)); overflow: clip; }
   .hero .pin { display: flex; flex-direction: column; align-items: center; }
-  .window { order: -1; flex: 0 1 min(85vw, 44svh); min-height: 0; aspect-ratio: 1 / 1.42; margin-block: 4.9rem auto; }
+  .window { order: -1; flex: 0 1 min(85vw, 44svh); min-height: 0; aspect-ratio: 1 / 1.42; margin-block: 5.3rem auto; }
   .blind { position: absolute; top: 0; left: 50%; width: 62%; height: 3.5rem; border-radius: 1rem; cursor: grab; touch-action: none; }
   .blind:active { cursor: grabbing; }
   .window { position: relative; }
@@ -228,12 +236,10 @@ const released = Object.values(STORES).some(Boolean);
 
   /* Words stand on the landscape itself: the night comes in from their side to keep them readable. */
   .group, .wide, .next, .trust { --shade: 6 13 34; position: relative; isolation: isolate; }
-  .group::before, .leg .words::before, .wide .pin::before { content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none; }
+  .group::before, .leg .words::before { content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none; }
   .group::before { content: none; }
   .leg .words { position: relative; isolation: isolate; }
   .leg .words::before { inset: 11svh 0 -7rem; background: rgb(var(--shade) / var(--veil, 0.56)); mask-image: linear-gradient(transparent, #000 13svh, #000 calc(100% - 9rem), transparent); }
-  .wide .pin::before { background: linear-gradient(transparent 34%, rgb(var(--shade) / 0.66)); opacity: clamp(0, (0.82 - var(--passed, 0)) * 8, 1); }
-  .logbook .pin::before { content: none; }
 
   /* Clouds in the sun are nearly as white as the words. */
   .day { --soft: rgb(255 255 255 / 0.95); --veil: 0.64; }
@@ -298,7 +304,6 @@ const released = Object.values(STORES).some(Boolean);
     .group::before { content: ''; mask-image: linear-gradient(transparent, #000 60svh, #000 calc(100% - 60svh), transparent); background: linear-gradient(90deg, rgb(var(--shade) / 0.6), rgb(var(--shade) / 0.34) 38%, transparent 66%); }
     .group.day::before { background: linear-gradient(90deg, rgb(var(--shade) / 0.7), rgb(var(--shade) / 0.56) 38%, transparent 74%); }
     .group.left::before { transform: scaleX(-1); }
-    .wide .pin::before { background: radial-gradient(120% 95% at 0 100%, rgb(var(--shade) / 0.66), transparent 62%); }
     .group { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 4vw; padding-inline: var(--edge); }
     .two { grid-template-rows: repeat(2, auto); }
     .three { grid-template-rows: repeat(3, auto); }
@@ -312,6 +317,7 @@ const released = Object.values(STORES).some(Boolean);
     .leg :global(.slot.on .phone) { opacity: 1; visibility: visible; transition: opacity 0.5s, visibility 0s; }
 
     .logbook .words, .next .words { display: grid; align-content: center; width: min(41vw, 37rem); min-height: 100svh; padding: 3rem 0 0; margin-left: var(--edge); }
+    .logbook .words { min-height: 100%; }
     .far { margin-top: 1.6rem; }
     .counts { margin-top: 0.3rem; }
     .turn { left: 40%; }

@@ -8,6 +8,7 @@ import { createIsland } from './island.ts';
 import { createLogbook } from './logbook.ts';
 import { startOffline } from './offline.ts';
 import { startPhones } from './phones.ts';
+import { createStatusBar } from './status.ts';
 import { createTimeline } from './timeline.ts';
 import { createTowns } from './towns.ts';
 
@@ -55,6 +56,7 @@ function fly(stage: Stage, hero: HTMLElement): void {
   const timeline = createTimeline(all('[data-shots]'));
   const blind = createBlind(hero);
   const towns = all('[data-towns]').map(createTowns);
+  const statusBar = createStatusBar(stage);
   const night = document.querySelector<HTMLElement>('[data-arrival]');
   let dusk = Infinity;
 
@@ -63,6 +65,7 @@ function fly(stage: Stage, hero: HTMLElement): void {
     blind.measure();
     island?.measure();
     for (const part of towns) part.measure();
+    statusBar?.measure();
     if (night) dusk = box(night).top - innerHeight * 4;
   };
   measure();
@@ -72,6 +75,7 @@ function fly(stage: Stage, hero: HTMLElement): void {
   let y = scrollY;
   let last = performance.now();
   let drift = 0;
+  let veil = 0;
   let lean: [number, number] = [0, 0];
   let pointer: [number, number] = [0, 0];
   let touched = last;
@@ -130,8 +134,9 @@ function fly(stage: Stage, hero: HTMLElement): void {
     const frame: Frame = { y, now, elapsed: step, height: innerHeight, shot, stage, still };
     logbook.update(frame);
     const { shot: seen, routes, flown } = logbook.picture(shot);
-    stage.draw({ shot: seen, cabin: blind.cabin(), routes, flown }, still ? 0 : now / 1000);
-    for (const part of towns) part.update(frame);
+    stage.draw({ shot: seen, cabin: blind.cabin(), routes, flown, veil }, still ? 0 : now / 1000);
+    veil = Math.max(0, ...towns.map((part) => part.update(frame)));
+    statusBar?.update();
     island?.update(frame);
     if (y > dusk) stage.prepareGlobe();
   };

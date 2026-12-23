@@ -72,7 +72,8 @@ export function createBlind(hero: HTMLElement): Blind {
   return {
     measure() {
       const pin = glass.offsetParent as HTMLElement;
-      seat = { x: glass.offsetLeft + glass.offsetWidth / 2, y: glass.offsetTop + glass.offsetHeight / 2, half: glass.offsetWidth / 2 };
+      const above = parseFloat(getComputedStyle(pin).top) || 0;
+      seat = { x: glass.offsetLeft + glass.offsetWidth / 2, y: above + glass.offsetTop + glass.offsetHeight / 2, half: glass.offsetWidth / 2 };
       travel = Math.max(1, hero.offsetHeight - pin.offsetHeight);
     },
     lift: () => move(UP),

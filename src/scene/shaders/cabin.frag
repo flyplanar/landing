@@ -11,10 +11,12 @@ uniform vec3 u_sun;        // colour of the sun, black when it is not in front
 uniform vec2 u_from;       // where the sun is from the middle of the window
 uniform float u_blur;      // the frame goes out of focus as the eye gets closer
 uniform float u_glow;      // how much of the light reaches the cabin
+uniform float u_ceiling;   // top of the screen, pixels
 
 const float TALL = 1.42;   // height over width, as in the app
 const float ROUND = .92;
 const float REVEAL = .3;   // depth of the frame between the wall and the glass
+const vec3 CABIN = vec3(20., 27., 46.) / 255.; // the background of the page itself
 
 float window(vec2 p) {
   vec2 q = abs(p) - vec2(1., TALL) + ROUND;
@@ -73,6 +75,8 @@ void main() {
   float away = max(d - REVEAL, 0.);
   vec3 wall = mix(vec3(.055, .072, .122), vec3(.098, .126, .2), smoothstep(-4., 3.5, p.y - abs(p.x) * .22));
   wall += (u_low * vec3(.5, .42, .4) + u_sun * .16) * open * (exp(-away * 2.1) * .3 + exp(-away * .55) * .13);
+  // The page goes on above the picture, under the clock of a phone: both meet without an edge.
+  wall = mix(CABIN, wall, smoothstep(0., .6, (u_ceiling - gl_FragCoord.y) / u_window.z));
   wall *= 1. - .5 * exp(-away * 26.);
   over(o, wall, smoothstep(REVEAL - soft, REVEAL + soft, d));
 

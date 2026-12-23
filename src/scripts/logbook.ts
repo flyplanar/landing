@@ -62,6 +62,9 @@ export function createLogbook(language: string): Logbook {
   area?.addEventListener('pointerup', release);
   area?.addEventListener('pointercancel', release);
 
+  // Only turns once it fills the screen: before, a finger on it means to scroll.
+  if (area) new IntersectionObserver((entries) => area.classList.toggle('near', (entries.at(-1)?.intersectionRatio ?? 0) > 0.9), { threshold: 0.9 }).observe(area);
+
   const go = (to: Airport) => {
     const [from, arrival] = [AIRPORTS.CDG, AIRPORTS[to]];
     const km = flightKm(['CDG', to]);

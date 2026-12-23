@@ -28,7 +28,7 @@
 
   #survol .caption, .landing .caption, #survol .aside { position: static; opacity: 1; }
   .wide .pin { display: flex; flex-direction: column; justify-content: end; gap: 1.5rem; padding: 6rem var(--edge) clamp(2rem, 8svh, 5rem); }
-  .wide:not(.logbook) .pin::before { background: linear-gradient(transparent 20%, rgb(6 13 34 / 0.78) 62%); opacity: 1; }
+  .wide:not(.logbook) .pin::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(transparent 20%, rgb(6 13 34 / 0.78) 62%); }
   .logbook .pin { justify-content: start; padding: 0; }
   @media (max-width: 55.99rem) and (orientation: portrait) {
     .logbook { background: var(--night) var(--still) 86% 100% / auto 62svh no-repeat; }
