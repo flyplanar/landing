@@ -236,10 +236,11 @@ const released = Object.values(STORES).some(Boolean);
 
   /* Words stand on the landscape itself: the night comes in from their side to keep them readable. */
   .group, .wide, .next, .trust { --shade: 6 13 34; position: relative; isolation: isolate; }
-  .group::before, .leg .words::before { content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none; }
+  .group::before, .leg .words::before, .next .words::before { content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none; }
   .group::before { content: none; }
-  .leg .words { position: relative; isolation: isolate; }
-  .leg .words::before { inset: 11svh 0 -7rem; background: rgb(var(--shade) / var(--veil, 0.56)); mask-image: linear-gradient(transparent, #000 13svh, #000 calc(100% - 9rem), transparent); }
+  .leg .words, .next .words { position: relative; isolation: isolate; }
+  .leg .words::before, .next .words::before { inset: 11svh 0 -7rem; background: rgb(var(--shade) / var(--veil, 0.56)); mask-image: linear-gradient(transparent, rgb(0 0 0 / 0.16) 4svh, rgb(0 0 0 / 0.5) 8svh, rgb(0 0 0 / 0.84) 12svh, #000 16svh, #000 calc(100% - 9rem), rgb(0 0 0 / 0.5) calc(100% - 4.5rem), transparent); }
+  .next .words::before { top: 0; }
 
   /* Clouds in the sun are nearly as white as the words. */
   .day { --soft: rgb(255 255 255 / 0.95); --shade: 6 34 92; --veil: 0.68; }
@@ -278,14 +279,19 @@ const released = Object.values(STORES).some(Boolean);
   .counts { color: var(--soft); }
   .drag { position: absolute; inset: auto var(--edge) max(1.1rem, env(safe-area-inset-bottom)); max-width: none; font-size: 0.92em; text-align: center; text-shadow: 0 0 0.6rem var(--night), 0 0 0.2rem var(--night); opacity: 0; transition: opacity 0.4s; pointer-events: none; }
   .turn:global(.near) ~ .drag { opacity: 1; }
-  .next { min-height: 130svh; }
+  @media (max-width: 22.5rem) {
+    .far { font-size: 1.95rem; }
+    .flights { font-size: 1.1rem; }
+  }
+  .next { --veil: 0.42; min-height: 130svh; }
+  .next .words { text-shadow: 0 0 0.6rem var(--night), 0 0 0.2rem var(--night); }
 
   fieldset { display: flex; flex-wrap: wrap; gap: 0.55rem; margin: 1.6rem 0 0; padding: 0; border: 0; max-width: 34rem; }
   legend { margin-bottom: 0.7rem; padding: 0; font-weight: 650; }
   label { position: relative; cursor: pointer; }
   label input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-  label span { display: block; padding: 0.62rem 1.1rem; border-radius: 99rem; background: rgb(255 255 255 / 0.15); font-weight: 600; transition: background-color 0.2s, color 0.2s, transform 0.5s var(--spring); }
-  label:hover span { background: rgb(255 255 255 / 0.26); }
+  label span { display: block; padding: 0.62rem 1.1rem; border-radius: 99rem; background: rgb(40 47 70 / 0.88); font-weight: 600; text-shadow: none; transition: background-color 0.2s, color 0.2s, transform 0.5s var(--spring); }
+  @media (hover: hover) { label:hover span { background: rgb(70 78 104 / 0.92); } }
   label:active span { transform: scale(0.95); }
   label input:checked + span { background: #fff; color: #10182c; }
   label input:focus-visible + span { outline: 3px solid var(--yellow); outline-offset: 3px; }
@@ -310,7 +316,7 @@ const released = Object.values(STORES).some(Boolean);
     .leg .words::before, .next .words::before { content: none; }
     .group::before { content: ''; mask-image: linear-gradient(transparent, #000 60svh, #000 calc(100% - 34svh), transparent); background: linear-gradient(90deg, rgb(var(--shade) / 0.6), rgb(var(--shade) / 0.34) 38%, transparent 66%); }
     .group.day::before { background: linear-gradient(90deg, rgb(var(--shade) / 0.74), rgb(var(--shade) / 0.62) 38%, transparent 74%); }
-    .group.left::before { transform: scaleX(-1); }
+    .group.left::before { transform: scaleX(-1); background: linear-gradient(90deg, rgb(var(--shade) / 0.72), rgb(var(--shade) / 0.64) 48%, transparent 76%); }
     .group { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 4vw; padding-inline: var(--edge); }
     .two { grid-template-rows: repeat(2, auto); }
     .three { grid-template-rows: repeat(3, auto); }
