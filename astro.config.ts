@@ -1,4 +1,5 @@
 import { defineConfig, fontProviders } from 'astro/config';
+import serviceWorker from './integrations/service-worker.ts';
 
 export default defineConfig({
   site: 'https://flyplanar.app',
@@ -7,6 +8,15 @@ export default defineConfig({
   compressHTML: true,
   i18n: { locales: ['fr', 'en'], defaultLocale: 'fr', routing: { prefixDefaultLocale: false } },
   devToolbar: { enabled: false },
+  // The site has no code samples, and their colours would need inline styles.
+  markdown: { syntaxHighlight: false },
+  integrations: [serviceWorker()],
+  // Written in each page with the fingerprints of its scripts and styles. Not active in development.
+  security: {
+    csp: {
+      directives: ["default-src 'self'", "img-src 'self' data: blob:", "media-src 'self' blob:", "object-src 'none'", "base-uri 'none'", "form-action 'none'"],
+    },
+  },
   fonts: [
     {
       provider: fontProviders.local(), name: 'Planar Display', cssVariable: '--font-display', fallbacks: ['ui-rounded', 'system-ui', 'sans-serif'],
