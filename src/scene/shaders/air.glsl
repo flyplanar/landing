@@ -98,7 +98,7 @@ float billows(vec2 at, float up, float blur) {
 float cover(float n) { return clamp((n - (1. - u_deck.x)) / max(u_deck.x, .001) * 1.25, 0., 1.); }
 
 /** Clouds along a ray, up to `limit`. Colour is premultiplied by the opacity in alpha. */
-vec4 clouds(vec3 ray, float limit, vec2 pixel) {
+vec4 march(vec3 ray, float limit, vec2 pixel) {
   if (u_deck.x < .02) return vec4(0.);
   // Height along the ray, with the curve of the Earth: h(t) = eye + a t + b t²
   float a = ray.y, b = (1. - ray.y * ray.y) / (2. * EARTH);
@@ -155,6 +155,15 @@ vec4 clouds(vec3 ray, float limit, vec2 pixel) {
     t += stride;
   }
   return vec4(colour, 1. - clear);
+}
+
+/** The same, averaged over the four pixels that the graphics card works out together: four times smoother for free. */
+vec4 clouds(vec3 ray, float limit, vec2 pixel) {
+  vec4 deck = march(ray, limit, pixel);
+  vec2 odd = step(.5, fract(pixel * .5));
+  vec2 side = vec2(dFdx(odd.x), dFdy(odd.y)) * (.5 - odd);
+  deck += dFdx(deck) * side.x;
+  return deck + dFdy(deck) * side.y;
 }
 
 /** Water seen from above: the sky it reflects, and the glitter of the sun. */
