@@ -1,0 +1,36 @@
+---
+/** Cloudflare Pages shows this single page for every wrong address, so it speaks both languages. */
+import { Picture } from 'astro:assets';
+import closed from '../assets/stills/closed.avif';
+import Base from '../layouts/Base.astro';
+import { copy } from '../i18n';
+
+const { fr, en } = copy;
+---
+<Base t={fr} title={`${fr.lost.title} – Planar`} hidden>
+  <main>
+    <Picture src={closed} alt="" formats={['avif']} fallbackFormat="webp" widths={[300, 600, 940]} sizes="(min-width: 56rem) 26rem, 60vw" loading="eager" />
+    <div>
+      {[fr, en].map((t) => (
+        <section lang={t.locale}>
+          <h1>{t.lost.title}</h1>
+          <p>{t.lost.body}</p>
+          <a class="action" href={t.path}>{t.lost.back}</a>
+        </section>
+      ))}
+    </div>
+  </main>
+</Base>
+
+<style>
+  main { display: grid; justify-items: center; align-content: center; gap: 1rem; min-height: 100svh; padding: 1.5rem var(--edge) 3rem; }
+  main :global(img) { width: min(60vw, 34svh); height: auto; mask-image: radial-gradient(closest-side, #000 82%, transparent); }
+  section + section { margin-top: 3rem; }
+  h1 { font-size: clamp(2rem, 1.2rem + 3vw, 3.6rem); }
+  .action { margin-top: 1.5rem; }
+  @media (min-width: 56rem) {
+    main { grid-template-columns: 1.2fr 1fr; align-items: center; column-gap: 5vw; }
+    main :global(picture) { order: 1; }
+    main :global(img) { width: min(30vw, 62svh); }
+  }
+</style>
