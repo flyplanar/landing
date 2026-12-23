@@ -14,10 +14,10 @@ function french(text: string): string {
     .replace(/ :/g, `${WIDE}:`)
     .replace(/« /g, `«${NARROW}`)
     .replace(/(\d) (\d{3})\b/g, `$1${NARROW}$2`)
-    .replace(/(\d|\}) (km|Mo|ft|kt|%|°C)/g, `$1${WIDE}$2`);
+    .replace(/(\d|\}) (km|Mo|ft|kt|%|°C|nanosecondes)/g, `$1${WIDE}$2`);
 }
 
-const english = (text: string) => text.replace(/(\d|\}) (km|MB|ft|kt)\b/g, `$1${WIDE}$2`);
+const english = (text: string) => text.replace(/(\d|\}) (km|MB|ft|kt|nanoseconds)\b/g, `$1${WIDE}$2`);
 
 function everywhere<T>(value: T, change: (text: string) => string): T {
   if (typeof value === 'string') return change(value) as T;

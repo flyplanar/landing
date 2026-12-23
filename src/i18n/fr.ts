@@ -109,8 +109,8 @@ export const fr: Copy = {
   },
   trust: {
     title: 'Sans compte, sans\u00a0pub, sans\u00a0traceur',
-    body: 'En vol, ta position reste sur ton téléphone. L’app et le serveur sont open source, sous licence MIT : tu peux lire tout leur code.',
-    server: 'Tu veux une sauvegarde chez toi ? Installe ton propre serveur Planar : il garde tes vols et les rejoue dans un carnet web.',
+    body: 'En vol, ta position reste sur ton téléphone. L’app est open source, sous licence MIT : tu peux lire tout son code.',
+    server: 'Tu veux une sauvegarde chez toi ? Installe ton propre serveur Planar, open source lui aussi : il garde tes vols et les rejoue dans un carnet web.',
     app: 'Code de l’app',
     serverLink: 'Code du serveur',
     privacy: 'Politique de confidentialité',
@@ -131,7 +131,7 @@ export const fr: Copy = {
     publisher: 'Édité par MetrixMedia',
     notice: 'Planar est un outil de divertissement et d’information, pas un instrument de navigation. Suis toujours les consignes de l’équipage.',
     captures: 'Les écrans montrent la vraie app, avec un vol Paris–Nice simulé et des vols inventés. Le paysage est calculé à partir du relief réel vu à gauche de ce trajet, avec des hauteurs augmentées de moitié.',
-    creditsTitle: 'Sources et crédits',
+    creditsTitle: 'Mentions légales et crédits',
     credits: [
       'Site édité par MetrixMedia, hébergé par Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, États-Unis, téléphone\u00a0+1\u00a0650\u00a0319\u00a08930.',
       'Relief : Terrain Tiles sur AWS. Europe : produit à partir de données et d’informations Copernicus financées par l’Union européenne (EU\u2060-\u2060DEM). Autriche : © offene Daten Österreichs, Digitales Geländemodell (DGM) Österreich. SRTM et GMTED2010 : U.S. Geological Survey. ETOPO1 : NOAA.',

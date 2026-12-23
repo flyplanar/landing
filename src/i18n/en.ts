@@ -85,7 +85,7 @@ export const en: Copy = {
   },
   own: {
     title: 'Your logbook fills itself in',
-    body: 'A finished flight goes in by itself, with its distance. If you tracked it, you also find your path and your time in the air.',
+    body: 'A finished flight goes in by itself, with its distance. If you tracked it, your path and your time in the air are there too.',
     imports: 'Already keeping a logbook? Planar imports from Flighty, AirTrail, myFlightradar24, OpenFlights and App in the Air, without duplicates.',
     screen: 'Planar: the logbook, with a globe covered in routes, 33 flights, 113,130 kilometres and 154 hours in the air.',
   },
@@ -108,8 +108,8 @@ export const en: Copy = {
   },
   trust: {
     title: 'No\u00a0account, no\u00a0ads, no\u00a0trackers',
-    body: 'In flight, your position stays on your phone. The app and the server are open source, under the MIT licence: you can read all of their code.',
-    server: 'Want a backup at home? Set up your own Planar server: it keeps your flights and replays them in a web logbook.',
+    body: 'In flight, your position stays on your phone. The app is open source, under the MIT licence: you can read all of its code.',
+    server: 'Want a backup at home? Set up your own Planar server, open source too: it keeps your flights and replays them in a web logbook.',
     app: 'App source code',
     serverLink: 'Server source code',
     privacy: 'Privacy policy',
@@ -130,7 +130,7 @@ export const en: Copy = {
     publisher: 'Published by MetrixMedia',
     notice: 'Planar is an entertainment and information tool, not a navigation instrument. Always follow the crew’s instructions.',
     captures: 'The screens show the real app, with a simulated Paris to Nice flight and made-up flights. The landscape is drawn from the real terrain on the left of that route, with heights increased by half.',
-    creditsTitle: 'Sources and credits',
+    creditsTitle: 'Legal notice and credits',
     credits: [
       'Site published by MetrixMedia, hosted by Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, USA, phone\u00a0+1\u00a0650\u00a0319\u00a08930.',
       'Terrain: Terrain Tiles on AWS. Europe: produced using Copernicus data and information funded by the European Union (EU\u2060-\u2060DEM layers). Austria: © offene Daten Österreichs, Digitales Geländemodell (DGM) Österreich. SRTM and GMTED2010: courtesy of the U.S. Geological Survey. ETOPO1: NOAA.',
