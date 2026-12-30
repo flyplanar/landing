@@ -4,7 +4,7 @@ locale: en
 page: privacy
 title: Privacy policy
 description: What Planar keeps on your phone, what can leave it, and what the flyplanar.app website measures.
-updated: 2026-12-23
+updated: 2026-12-30
 ---
 
 ## In brief
@@ -32,7 +32,8 @@ Configured providers and servers receive information needed for the requested fe
 | METAR and TAF | Airport codes to AviationWeather.gov |
 | ADS-B position of the tracked or incoming aircraft | Registration or an exact ICAO callsign to adsb.lol. If a recent status report has neither identifier, possible callsigns are built from the airline code and flight number; adsbdb receives only the airline code, and only when an IATA code must be resolved to ICAO. A FlightAware status disables this lookup. Planar compares the phone’s position with the ADS-B position on the device. ADS-B positions may be missing or stale; they are kept only in app memory, never written to storage, and reused for up to 90 seconds. |
 | Aircraft photos (off by default) | Aircraft registration of the flights you open, to Planespotters.net; the image is loaded directly from its servers and is not stored on the phone. Controlled in Settings → Display. |
-| Airport diagrams | Airport coordinates to the configured Overpass server |
+| Airport diagrams | Airport coordinates to the configured Overpass server, when you prepare a flight or zoom in on an airport |
+| Detailed map, online | Map index when the flights, friends or logbook map opens, then coordinates of the areas you zoom in on, to OpenFreeMap; never your GNSS position |
 | Maps and terrain | Requests to the configured data source; terrain tile coordinates selected from the saved route appear in URLs, but the current GNSS position is not sent |
 | Push monitoring | Expo token and flight details to your configured Planar instance, then Expo Push to deliver notifications. Automatic for each flight you add and for those of the next 7 days once an instance is connected and notifications are allowed, even without automatic backup; to stop it, turn off Planar’s notifications or disconnect the instance |
 | Sharing with friends | Flights encrypted on the phone, random tokens and the random identifier of the share, to the relay named in the link (`relay.flyplanar.app`, unless you choose another) |

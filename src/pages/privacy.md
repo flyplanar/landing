@@ -4,7 +4,7 @@ locale: fr
 page: privacy
 title: Politique de confidentialité
 description: Ce que Planar garde sur ton téléphone, ce qui peut en sortir, et ce que mesure le site flyplanar.app.
-updated: 2026-12-23
+updated: 2026-12-30
 ---
 
 ## En bref
@@ -32,7 +32,8 @@ Les fournisseurs et serveurs choisis reçoivent les informations nécessaires à
 | METAR et TAF | Codes d’aéroport vers AviationWeather.gov |
 | Position ADS-B de l’avion suivi ou entrant | Immatriculation ou indicatif ICAO exact vers adsb.lol. Si un statut récent ne fournit ni l’un ni l’autre, les indicatifs possibles sont construits à partir du code compagnie et du numéro du vol ; adsbdb reçoit seulement le code compagnie, et uniquement s’il faut le convertir d’IATA en ICAO. Un statut FlightAware désactive cette recherche. La comparaison entre la position du téléphone et la position ADS-B se fait sur l’appareil. Les positions ADS-B peuvent manquer ou être anciennes ; elles restent uniquement dans la mémoire de l’app, ne sont jamais enregistrées et sont réutilisées au plus 90 secondes. |
 | Photos d’avions (désactivées par défaut) | Immatriculation de l’avion des vols que tu ouvres vers Planespotters.net ; l’image est chargée directement depuis ses serveurs et n’est pas enregistrée sur le téléphone. Réglable dans Réglages → Affichage. |
-| Plans d’aéroport | Coordonnées de l’aéroport vers le serveur Overpass configuré |
+| Plans d’aéroport | Coordonnées de l’aéroport vers le serveur Overpass configuré, quand tu prépares un vol ou zoomes sur un aéroport |
+| Carte détaillée, en ligne | Index de la carte à l’ouverture des cartes des vols, des amis ou du carnet, puis coordonnées des zones que tu regardes en zoomant, vers OpenFreeMap ; jamais ta position GNSS |
 | Cartes et relief | Requêtes vers la source de données configurée ; les coordonnées des tuiles de relief choisies à partir de la route enregistrée figurent dans les URL, mais la position GNSS courante n’est pas envoyée |
 | Surveillance par notifications | Jeton Expo et détails du vol vers l’instance Planar que tu as configurée, puis le service Expo Push pour l’envoi. Automatique pour chaque vol que tu ajoutes et pour ceux des 7 prochains jours dès qu’une instance est connectée et que les notifications sont autorisées, même sans sauvegarde automatique ; pour l’arrêter, coupe les notifications de Planar ou déconnecte l’instance |
 | Partage entre amis | Vols chiffrés sur le téléphone, jetons aléatoires et identifiant aléatoire du partage, vers le relais indiqué dans le lien (`relay.flyplanar.app`, sauf si tu en choisis un autre) |
